@@ -1,10 +1,48 @@
-"""Photos de synthèse : un vêtement sur fond clair, avec défauts d'éclairage contrôlés."""
+"""Photos de synthèse : un vêtement sur fond clair, avec défauts d'éclairage contrôlés.
+
+Et la règle « 100 % local » (CLAUDE.md) : pendant chaque test, toute connexion vers une autre
+machine échoue. Un appel réseau ajouté un jour dans le code fait donc échouer les tests qui y passent.
+"""
+
+import socket
 
 import numpy as np
 import pytest
 from PIL import Image
 
 from resell_studio.traitement.lumiere import lineaire_vers_srgb, srgb_vers_lineaire
+
+LOCALES = {"127.0.0.1", "::1", "localhost"}
+
+
+class AccesReseau(AssertionError):
+    """Pas une OSError : le code testé ne peut pas l'attraper en croyant à une coupure réseau."""
+
+
+@pytest.fixture(autouse=True)
+def sans_reseau(monkeypatch):
+    connecter, connecter_ex, resoudre = socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo
+
+    def verifier(sock, adresse):
+        if sock.family != socket.AF_UNIX and adresse[0] not in LOCALES:
+            raise AccesReseau(f"connexion réseau interdite vers {adresse}")
+
+    def connect(self, adresse):
+        verifier(self, adresse)
+        return connecter(self, adresse)
+
+    def connect_ex(self, adresse):
+        verifier(self, adresse)
+        return connecter_ex(self, adresse)
+
+    def getaddrinfo(hote, *args, **kwargs):
+        if hote is not None and hote not in LOCALES:
+            raise AccesReseau(f"résolution DNS interdite : {hote}")
+        return resoudre(hote, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
 
 
 def fabriquer_photo(
