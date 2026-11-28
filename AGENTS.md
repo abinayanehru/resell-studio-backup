@@ -236,7 +236,8 @@ README.md          page GitHub et mode d'emploi complet, en anglais (un seul REA
 CHANGELOG.md       changements par version (à compléter à chaque version, en anglais)
 SECURITY.md        signaler une faille en privé, ce qui est concerné
 AGENTS.md          ce fichier : contraintes, décisions et conventions (CLAUDE.md l'importe)
-.github/           modèles de pull request et d'issue (avertissement vie privée sur les photos)
+.github/           modèles de pull request et d'issue (avertissement vie privée sur les photos),
+                   workflows/tests.yml (tests sur GitHub Actions, macOS)
 photos_test/       vraies photos de référence, locales seulement (ignorées par git)
 ```
 
@@ -306,7 +307,8 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
 
 **Prévu, dans l'ordre :**
 
-1. Tests sur GitHub Actions, macOS d'abord (ni modèle ni réseau nécessaires).
+1. **Fait** (28 novembre 2026) : tests sur GitHub Actions, macOS (`.github/workflows/tests.yml`),
+   à chaque push sur main et chaque pull request ; 153 tests en ≈ 1 min 40, installation comprise.
 2. Même chose sur Linux et Windows ; corriger le README pour eux (`.venv\Scripts\pip` sous
    Windows) et les déclarer dans `pyproject.toml` si les tests passent.
 3. Ranger les réglages personnels hors du dossier du projet (`~/Library/Application
