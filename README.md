@@ -196,7 +196,8 @@ docs/                  images for this README
 ```
 
 The code and its comments are in French. Design notes and the reasoning behind each threshold are
-in [`CLAUDE.md`](CLAUDE.md).
+in [`AGENTS.md`](AGENTS.md), which AI coding assistants also read (`CLAUDE.md` only imports it,
+for Claude Code).
 
 ## Contributing
 
@@ -204,8 +205,8 @@ Issues and pull requests are welcome. The pull request template has a short chec
 a few files are reviewed line by line, whoever proposes them, because they run on users' Macs or
 steer the tools used to write the code:
 
-- **`CLAUDE.md`**: instructions read by AI coding assistants. A hidden instruction there could
-  make an assistant add a network call or weaken a check.
+- **`AGENTS.md`** and **`CLAUDE.md`**: instructions read by AI coding assistants. A hidden
+  instruction there could make an assistant add a network call or weaken a check.
 - **`installer.command`** and **`src/resell_studio/interface/application.py`**: run at install
   and at every launch.
 - **Dependencies in `pyproject.toml`**: downloaded from the internet at install.

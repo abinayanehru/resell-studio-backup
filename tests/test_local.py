@@ -1,7 +1,7 @@
 """Règle « 100 % local » : traitement complet sans réseau, et aucune bibliothèque réseau dans le code.
 
 Le réseau est coupé pour toute la suite (conftest.py) ; ces tests passent exprès par tout le
-traitement, en ligne de commande et dans l'interface. Seule exception permise par CLAUDE.md : le
+traitement, en ligne de commande et dans l'interface. Seule exception permise par AGENTS.md : le
 téléchargement initial du modèle de détourage par rembg (ici remplacé par un détoureur sans modèle).
 """
 

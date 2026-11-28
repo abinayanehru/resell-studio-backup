@@ -1,6 +1,6 @@
 """Photos de synthèse : un vêtement sur fond clair, avec défauts d'éclairage contrôlés.
 
-Et la règle « 100 % local » (CLAUDE.md) : pendant chaque test, toute connexion vers une autre
+Et la règle « 100 % local » (AGENTS.md) : pendant chaque test, toute connexion vers une autre
 machine échoue. Un appel réseau ajouté un jour dans le code fait donc échouer les tests qui y passent.
 """
 

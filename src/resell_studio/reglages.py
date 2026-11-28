@@ -67,13 +67,13 @@ FONDS = {
 SUFFIXE = "-vinted"
 
 # Modèles de détourage (rembg, exécutés en local) selon la vitesse choisie dans config.yaml.
-# Mac Intel i9 : précis ≈ 13 s par photo, rapide ≈ 1 s mais moins fiable (voir CLAUDE.md).
+# Mac Intel i9 : précis ≈ 13 s par photo, rapide ≈ 1 s mais moins fiable (voir AGENTS.md).
 MODELES = {"precis": "birefnet-general", "rapide": "isnet-general-use"}
 
 
 @dataclass(frozen=True)
 class ReglagesDetourage:
-    # Modèle rembg (exécuté en local). Voir CLAUDE.md pour la comparaison.
+    # Modèle rembg (exécuté en local). Voir AGENTS.md pour la comparaison.
     modele: str = "birefnet-general"
     fond: str = "blanc"  # clé de FONDS
     ombre: bool = True

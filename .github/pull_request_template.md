@@ -15,7 +15,7 @@
 Changes to these files are reviewed line by line, whoever proposes them. Tick the ones this pull
 request touches and say why:
 
-- [ ] `CLAUDE.md`: instructions read by AI coding assistants working on the project
+- [ ] `AGENTS.md` or `CLAUDE.md`: instructions read by AI coding assistants working on the project
 - [ ] `installer.command` or `src/resell_studio/interface/application.py`: code run on the
       user's Mac at install or launch
 - [ ] `pyproject.toml` dependencies: code downloaded from the internet at install
