@@ -92,7 +92,7 @@ def jpeg(expo=1.0):
 
 
 def test_api_en_anglais():
-    client = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())))
+    client = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())), base_url="http://127.0.0.1")
     reponse = client.post(
         "/api/photos?langue=en",
         files=[("fichiers", ("sombre.jpg", jpeg(0.45), "image/jpeg")), ("fichiers", ("vide.jpg", b"", "image/jpeg"))],

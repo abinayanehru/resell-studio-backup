@@ -12,6 +12,9 @@ from resell_studio.config import CONFIG_PAR_DEFAUT
 from resell_studio.interface.atelier import Atelier
 from resell_studio.interface.serveur import creer_app
 
+# Adresse de la page dans la fenêtre : le serveur refuse les autres noms (voir serveur.py).
+LOCAL = "http://127.0.0.1:7860"
+
 
 class SeuilDetoureur:
     def masque(self, img):
@@ -29,7 +32,7 @@ def jpeg(vetement=(40, 60, 130), fond=236):
 
 @pytest.fixture
 def client():
-    return TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())))
+    return TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())), base_url=LOCAL)
 
 
 def attendre(client, limite=30):
@@ -117,7 +120,7 @@ def test_photo_pas_prete(client):
             time.sleep(1.0)
             return super().masque(img)
 
-    lent = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, Lent())))
+    lent = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, Lent())), base_url=LOCAL)
     id = deposer(lent, ("a.jpg", jpeg()))["ajoutees"][0]
     assert lent.get(f"/api/photos/{id}/apres.jpg").status_code == 409
     assert lent.get("/api/zip").status_code == 409
@@ -127,7 +130,7 @@ def test_photo_pas_prete(client):
 
 def test_photo_modifiee_pendant_le_calcul_de_son_apercu():
     atelier = Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())
-    client = TestClient(creer_app(atelier))
+    client = TestClient(creer_app(atelier), base_url=LOCAL)
     id = deposer(client, ("a.jpg", jpeg()))["ajoutees"][0]
     attendre(client)
     original = atelier._preparer
@@ -154,3 +157,19 @@ def test_telemetrie_coupee():
     app = creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur()))
     config = app._telemetry  # FastAPI ≥ 0.160 : OpenTelemetry intégré, coupé ici
     assert not any(config[cle] for cle in ("tracing", "metrics", "logs", "auto_configure"))
+
+
+def test_refuse_les_autres_sites(client):
+    # Un site qui se fait passer pour le serveur (DNS rebinding) ne lit rien.
+    assert client.get("/api/etat", headers={"Host": "attaquant.example:7860"}).status_code == 403
+    assert client.get("/", headers={"Host": "attaquant.example"}).status_code == 403
+    # Une autre page ne peut pas déposer de photos, ni en retirer.
+    autre = {"Origin": "https://attaquant.example"}
+    reponse = client.post("/api/photos", files=[("fichiers", ("a.jpg", jpeg(), "image/jpeg"))], headers=autre)
+    assert reponse.status_code == 403
+    assert client.get("/api/etat").json()["photos"] == []
+    assert client.post("/api/photos", files=[("fichiers", ("a.jpg", jpeg(), "image/jpeg"))], headers={"Origin": "null"}).status_code == 403
+    # La page elle-même, et localhost, restent acceptées.
+    reponse = client.post("/api/photos", files=[("fichiers", ("a.jpg", jpeg(), "image/jpeg"))], headers={"Origin": LOCAL})
+    assert reponse.status_code == 200 and len(reponse.json()["ajoutees"]) == 1
+    assert client.get("/api/etat", headers={"Host": "localhost:7860"}).status_code == 200

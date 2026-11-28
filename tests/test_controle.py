@@ -170,7 +170,7 @@ def test_resume_du_lot_liste_les_photos_a_refaire(tmp_path):
 
 
 def test_interface_renvoie_les_defauts():
-    client = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())))
+    client = TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())), base_url="http://127.0.0.1")
     fichiers = []
     for nom, img in [("a_nette.jpg", photo()), ("b_sombre.jpg", photo(expo=0.25))]:
         tampon = io.BytesIO()

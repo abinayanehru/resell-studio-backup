@@ -10,6 +10,7 @@ import socket
 import threading
 import webbrowser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
@@ -23,6 +24,17 @@ from .atelier import Atelier, PasPrete
 PAGE = Path(__file__).with_name("page.html")
 NOM_ZIP = "resell-studio-photos.zip"
 _NOMBRES = {"marge", "nettete", "luminosite", "contraste"}
+_HOTES = {"127.0.0.1", "localhost"}
+
+
+def _hote(adresse: str | None) -> str | None:
+    """« 127.0.0.1:7860 » ou « http://127.0.0.1:7860 » → « 127.0.0.1 »."""
+    if not adresse:
+        return None
+    try:
+        return urlsplit(adresse if "//" in adresse else f"//{adresse}").hostname
+    except ValueError:
+        return None
 
 
 def _langue(requete: Request) -> str:
@@ -67,6 +79,18 @@ def creer_app(atelier: Atelier) -> FastAPI:
         openapi_url=None,
         telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
     )
+
+    # Écouter sur 127.0.0.1 ne suffit pas : une page web ouverte dans le navigateur peut aussi
+    # s'adresser au serveur. Refusé : un autre nom que le sien (un site qui se fait passer pour
+    # lui, « DNS rebinding », lirait les photos) et toute modification envoyée par une autre page.
+    @app.middleware("http")
+    async def seulement_cette_machine(requete: Request, suivant):
+        if _hote(requete.headers.get("host")) not in _HOTES:
+            return Response("hôte refusé", status_code=403)
+        origine = requete.headers.get("origin")
+        if requete.method not in ("GET", "HEAD") and origine is not None and _hote(origine) not in _HOTES:
+            return Response("origine refusée", status_code=403)
+        return await suivant(requete)
 
     def photo_ou_404(id: str):
         if id not in atelier.photos:
