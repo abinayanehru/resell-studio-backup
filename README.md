@@ -48,12 +48,20 @@ If macOS refuses to open `installer.command` ("unidentified developer"), right-c
 then confirm (on recent macOS: *System Settings → Privacy & Security → Open Anyway*). It only asks
 once.
 
-On Linux or Windows the command line should work the same way (not tested yet):
+### Linux and Windows
 
-```sh
-python3.12 -m venv .venv
-.venv/bin/pip install -e .
-```
+The automated tests pass on Linux and Windows too, but there is no installer and no app yet: you
+use the command line, or the interface in your web browser. Install **Python 3.12**, download the
+project, then from its folder:
+
+| | Linux | Windows (PowerShell) |
+|---|---|---|
+| Install (once) | `python3.12 -m venv .venv`<br>`.venv/bin/pip install -e .` | `py -3.12 -m venv .venv`<br>`.venv\Scripts\pip install -e .` |
+| Interface in the browser | `.venv/bin/python -m resell_studio.interface.serveur` | `.venv\Scripts\python -m resell_studio.interface.serveur` |
+| Process a folder | `.venv/bin/resell-studio photos/ --sortie pretes/` | `.venv\Scripts\resell-studio photos\ --sortie pretes\` |
+
+The app window (`python -m resell_studio.interface`) has not been tried on these systems yet. On
+Linux it also needs GTK or Qt; see the [pywebview installation guide](https://pywebview.flowrl.com/guide/installation.html).
 
 ## Using the interface
 

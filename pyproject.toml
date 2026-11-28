@@ -15,6 +15,8 @@ keywords = ["vinted", "second-hand", "resale", "clothing", "product-photography"
 classifiers = [
     "Programming Language :: Python :: 3.12",
     "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
     "Topic :: Multimedia :: Graphics",
     "Natural Language :: French",
     "Natural Language :: English",

@@ -309,8 +309,10 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
 
 1. **Fait** (28 novembre 2026) : tests sur GitHub Actions, macOS (`.github/workflows/tests.yml`),
    à chaque push sur main et chaque pull request ; 153 tests en ≈ 1 min 40, installation comprise.
-2. Même chose sur Linux et Windows ; corriger le README pour eux (`.venv\Scripts\pip` sous
-   Windows) et les déclarer dans `pyproject.toml` si les tests passent.
+2. **Fait** (28 novembre 2026) : tests sur Linux et Windows aussi (151 réussis, 2 propres au Mac
+   ignorés). README : installation et usage en ligne de commande et dans le navigateur ;
+   systèmes déclarés dans `pyproject.toml`. Pas encore essayé : la fenêtre pywebview sur ces
+   systèmes (Edge WebView2 sous Windows, GTK ou Qt à installer sous Linux).
 3. Ranger les réglages personnels hors du dossier du projet (`~/Library/Application
    Support/`) : aujourd'hui, remplacer le dossier perd `config.yaml`, et `git pull` entre en
    conflit s'il a été modifié.

@@ -4,6 +4,11 @@ All notable changes to Resell Studio are listed here, newest first. Version numb
 [semantic versioning](https://semver.org/): `1.0.1` fixes bugs, `1.1.0` adds features, `2.0.0`
 changes something in an incompatible way (for example the format of `config.yaml`).
 
+## Unreleased
+
+- **Linux and Windows**: the test suite now runs on macOS, Linux and Windows for every change.
+  The README explains how to install and use the command line and the browser interface there.
+
 ## 1.0.0 — 2026-11-28
 
 First public release, for macOS.
