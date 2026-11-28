@@ -19,12 +19,12 @@ Security problems: please don't post them here, see SECURITY.md.
 ## Setup
 
 - Resell Studio version: <!-- from the release you downloaded, or `version` in pyproject.toml -->
-- macOS version:
-- Mac: <!-- Intel or Apple Silicon -->
-- Used: <!-- the app window, or the command line -->
+- System: <!-- macOS, Windows or Linux, and its version -->
+- Computer: <!-- for a Mac: Intel or Apple Silicon -->
+- Used: <!-- the app window, the browser interface, or the command line -->
 - `detourage:` in config.yaml: <!-- precis or rapide -->
 
 ## Error messages
 
-<!-- If the app closes or shows an error: the last lines of ~/Library/Logs/Resell Studio.log.
+<!-- If the Mac app closes or shows an error: the last lines of ~/Library/Logs/Resell Studio.log.
      From the command line: the summary it printed. -->
