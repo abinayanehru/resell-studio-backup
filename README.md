@@ -225,7 +225,10 @@ for Claude Code).
 
 ## Contributing
 
-Issues and pull requests are welcome. The pull request template has a short checklist. Changes to
+Issues and pull requests are welcome. Planned work and known bugs are tracked in the
+[issues](https://github.com/itsroffa/resell-studio/issues): those labelled `good first issue` are a
+good place to start, and those labelled `waiting for users` only get done if people ask, so add a 👍
+if you would use one. The pull request template has a short checklist. Changes to
 a few files are reviewed line by line, whoever proposes them, because they run on users' Macs or
 steer the tools used to write the code:
 

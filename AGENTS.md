@@ -317,7 +317,7 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
 - **Supprimer le mode navigateur** (`python -m resell_studio.interface.serveur`) : il sert de
   secours sur Linux et Windows et pour le développement.
 
-**Prévu, dans l'ordre :**
+**Fait après la 1.0.0 :**
 
 1. **Fait** (28 novembre 2026) : tests sur GitHub Actions, macOS (`.github/workflows/tests.yml`),
    à chaque push sur main et chaque pull request ; 153 tests en ≈ 1 min 40, installation comprise.
@@ -328,10 +328,14 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
 3. **Fait** (28 novembre 2026) : réglages personnels hors du dossier du projet (voir
    « Utilisation au quotidien »). Remplacer le dossier ne perd plus `config.yaml`, et `git pull`
    n'entre plus en conflit avec lui.
-4. Numéro de version à un seul endroit (aujourd'hui `pyproject.toml` et `__init__.py`).
-5. Installeur Windows, si des utilisateurs le demandent.
 
-**Publication :** les tags `v1.0.0` et `v1.1.0` (28 novembre 2026) sont publics, donc figés. Une correction devient une `1.0.1` :
+**Backlog : les issues GitHub** (https://github.com/itsroffa/resell-studio/issues), plus cette
+liste. Une idée ou un bug → une issue, en anglais (le dépôt est public). Étiquettes : `bug`,
+`enhancement`, `documentation`, `good first issue`, `help wanted`, et `waiting for users` (à faire
+seulement si des utilisateurs le demandent). Écrire « Fixes #7 » dans une pull request ferme
+l'issue à la fusion. Ici ne restent que les décisions et les pistes écartées.
+
+**Publication :** les tags `v1.0.0` et `v1.1.0` (28 novembre 2026) sont publics, donc figés. Une correction devient une `1.1.1` :
 numéro dans `pyproject.toml` et `__init__.py`, section dans `CHANGELOG.md`, tag, push,
 `gh release create`.
 
