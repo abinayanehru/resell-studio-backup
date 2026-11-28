@@ -6,6 +6,8 @@ changes something in an incompatible way (for example the format of `config.yaml
 
 ## Unreleased
 
+## 1.1.0 — 2026-11-28
+
 - **Settings outside the project folder**: `config.yaml` now lives in
   `~/Library/Application Support/Resell Studio/` (macOS), `%APPDATA%\Resell Studio\` (Windows) or
   `~/.config/resell-studio/` (Linux), so replacing the folder or running `git pull` keeps it. It is

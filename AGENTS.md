@@ -331,7 +331,7 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
 4. Numéro de version à un seul endroit (aujourd'hui `pyproject.toml` et `__init__.py`).
 5. Installeur Windows, si des utilisateurs le demandent.
 
-**Publication :** le tag `v1.0.0` est public, donc figé. Une correction devient une `1.0.1` :
+**Publication :** les tags `v1.0.0` et `v1.1.0` (28 novembre 2026) sont publics, donc figés. Une correction devient une `1.0.1` :
 numéro dans `pyproject.toml` et `__init__.py`, section dans `CHANGELOG.md`, tag, push,
 `gh release create`.
 

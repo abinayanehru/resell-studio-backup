@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "resell-studio"
-version = "1.0.0"
+version = "1.1.0"
 description = "Turn phone photos of clothes into clean, consistent listing photos for second-hand marketplaces (Vinted, eBay…), processed entirely on your computer."
 readme = "README.md"
 license = "MIT"

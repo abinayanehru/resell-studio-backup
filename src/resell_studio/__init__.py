@@ -5,4 +5,4 @@
 - `resell_studio.commande` : traitement d'un dossier en ligne de commande (`python -m resell_studio`).
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
