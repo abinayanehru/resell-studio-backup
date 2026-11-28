@@ -29,6 +29,8 @@ DEMANDE = "sans détourage (demandé)"
 ABANDONS = ("éclaircissement", "aucun")
 _HAUTEUR_VIGNETTE = 520
 _AVANCE_MODELE = 2  # photos dont le masque est lancé avant que la précédente soit finie
+# Planche de contrôle (--planche) : écrite dans le dossier de sortie, jamais prise pour une photo.
+PLANCHE = "_planche_controle.jpg"
 
 
 class _MasqueAttendu:
@@ -86,7 +88,9 @@ def series(entree: Path, sortie: Path, suffixe: str = SUFFIXE) -> list[tuple[Pat
             continue
         if cible != racine and (dossier == cible or cible in dossier.parents):
             continue
-        photos = [p for p in lister_photos(dossier) if not (suffixe and p.stem.endswith(suffixe))]
+        photos = [
+            p for p in lister_photos(dossier) if not (suffixe and p.stem.endswith(suffixe)) and p.name != PLANCHE
+        ]
         if photos:
             resultat.append((relatif, photos))
     return resultat
@@ -139,14 +143,14 @@ def _traiter_serie(
             if isinstance(photo, Echec):
                 raise photo.erreur
             diag, item = preparer(photo.corrigee, photo.diag.fond_visible, _MasqueAttendu(masque), reglages, sans)
-        except Exception as erreur:  # une photo ratée ne doit pas arrêter le lot
-            rapport.echecs.append((photo.chemin.relative_to(entree), message_erreur(erreur)))
-        else:
             avant = _vignette(photo.originale) if vignettes else None
             alertes = alerte_taille(photo.originale, reglages) + alertes_lumiere(photo.diag, diag)
             defauts = controler(
                 photo.originale, photo.corrigee, photo.diag, diag, reglages.controle, reglages.lumiere, reglages.detourage
             )
+        except Exception as erreur:  # une photo ratée ne doit pas arrêter le lot
+            rapport.echecs.append((photo.chemin.relative_to(entree), message_erreur(erreur)))
+        else:
             preparees.append((photo.chemin, avant, alertes, diag, item, defauts))
         progression.update()
 
@@ -174,10 +178,10 @@ def _traiter_serie(
         source = chemin.relative_to(entree)
         try:
             if destination.resolve() in originaux:
-                raise RuntimeError(f"{destination.name} est une photo d'origine : elle ne sera pas écrasée")
+                raise RuntimeError(Texte("ecraserait_original", nom=destination.name))
             qualite = exporter(cadree.image, destination, e.qualite_jpeg, e.poids_max, e.qualite_min)
         except Exception as erreur:
-            rapport.echecs.append((source, str(erreur)))
+            rapport.echecs.append((source, message_erreur(erreur)))
             continue
         alertes = lumiere + cadree.alertes
         if qualite < e.qualite_jpeg:

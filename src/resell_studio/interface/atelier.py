@@ -244,7 +244,9 @@ class Atelier:
             photo = self.photos[id]
             if photo.etat != "prete":
                 raise PasPrete(photo.etat)
-            cle = (id, photo.version, r)
+            # L'échelle commune dépend des autres photos prêtes : elles font partie de la clé.
+            serie = tuple((p.id, p.version) for p in self.photos.values() if p.etat == "prete" and p is not photo)
+            cle = (id, photo.version, r, serie)
             if cle in self._cache:
                 self._cache.move_to_end(cle)
                 return self._cache[cle]

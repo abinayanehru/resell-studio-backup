@@ -158,7 +158,7 @@ def main() -> None:
             limite = time.monotonic() + 60
             while not serveur.started:
                 if time.monotonic() > limite:
-                    raise RuntimeError("le serveur local n'a pas démarré")
+                    raise RuntimeError(Texte("serveur_pas_demarre"))
                 time.sleep(0.05)
             fenetre.evaluate_js(f"serveurPret({json.dumps(f'http://127.0.0.1:{port}/?intro=1')})")
         except Exception as erreur:  # réglages invalides, port introuvable… : on l'affiche

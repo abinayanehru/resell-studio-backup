@@ -161,7 +161,7 @@ def port_libre(depart: int = 7860) -> int:
                 return port
             except OSError:
                 continue
-    raise RuntimeError("aucun port libre entre 7860 et 7910")
+    raise RuntimeError(Texte("aucun_port_libre", debut=depart, fin=depart + 49))
 
 
 def main() -> None:

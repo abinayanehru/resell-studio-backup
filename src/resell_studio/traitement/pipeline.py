@@ -55,9 +55,14 @@ def photos_corrigees(source: Path | list[Path], reglages: Reglages) -> Iterator[
 
 
 def nom_sortie(chemin: Path, deja_pris: set[str], suffixe: str = "") -> str:
-    """photo.heic → photo{suffixe}.jpg ; si photo.jpg existe aussi en entrée → photo_heic{suffixe}.jpg."""
+    """photo.heic → photo{suffixe}.jpg ; si photo.jpg existe aussi en entrée → photo_heic{suffixe}.jpg
+    (puis photo_heic_2{suffixe}.jpg…). Comparaison sans la casse : le disque du Mac et le
+    Finder qui décompresse un zip confondent Robe.jpg et robe.jpg."""
     nom = f"{chemin.stem}{suffixe}.jpg"
-    if nom in deja_pris:
-        nom = f"{chemin.stem}_{chemin.suffix.lstrip('.').lower()}{suffixe}.jpg"
-    deja_pris.add(nom)
+    if nom.lower() in deja_pris:
+        base = f"{chemin.stem}_{chemin.suffix.lstrip('.').lower()}"
+        nom, n = f"{base}{suffixe}.jpg", 2
+        while nom.lower() in deja_pris:
+            nom, n = f"{base}_{n}{suffixe}.jpg", n + 1
+    deja_pris.add(nom.lower())
     return nom

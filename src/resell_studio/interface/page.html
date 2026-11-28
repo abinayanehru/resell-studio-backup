@@ -573,8 +573,14 @@ async function rafraichir() {
   const apres = photos.find((p) => p.id === selection);
   if (apres && apres.etat === "prete" && (!avant || avant.etat !== "prete")) demanderApercu();
   if (apres) dessinerDetails(apres);
+  if (enCours) relancer(1500);
+}
+
+// Suivi pendant le détourage : un échec passager (config.yaml en cours d'édition…) ne
+// l'arrête pas, on réessaie un peu plus tard.
+function relancer(delai) {
   clearTimeout(rafraichir.minuterie);
-  if (enCours) rafraichir.minuterie = setTimeout(rafraichir, 1500);
+  rafraichir.minuterie = setTimeout(() => rafraichir().catch(() => relancer(3000)), delai);
 }
 
 function badge(p) {
@@ -684,7 +690,8 @@ function montrer(quelle) {
   const apresPret = !!$("img-apres").getAttribute("src");
   const afficheApres = vue === "apres" && apresPret;
   $("img-apres").classList.toggle("visible", afficheApres);
-  $("img-avant").classList.toggle("visible", !afficheApres);
+  // Sans photo choisie, l'image « avant » n'a pas de source : WebKit afficherait son texte alt.
+  $("img-avant").classList.toggle("visible", !!selection && !afficheApres);
   $("etiquette").textContent = t(afficheApres ? "apres" : "avant").toLocaleUpperCase(langue);
   document.querySelectorAll("#bascule button").forEach((b) => b.classList.toggle("actif", b.dataset.vue === vue));
 }
@@ -708,8 +715,9 @@ async function demanderApercu() {
   try {
     const reponse = await api(`/api/photos/${id}/apres.jpg?${parametres()}`);
     const infos = JSON.parse(reponse.headers.get("X-Infos") || "{}");
-    const url = URL.createObjectURL(await reponse.blob());
+    const blob = await reponse.blob();
     if (id === selection) {
+      const url = URL.createObjectURL(blob);
       const img = $("img-apres");
       if (apercuDe) URL.revokeObjectURL(apercuDe);
       apercuDe = url;

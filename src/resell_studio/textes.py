@@ -148,6 +148,10 @@ TEXTES = {
         "qualité JPEG abaissée à {qualite} pour rester sous {ko} Ko",
         "JPEG quality lowered to {qualite} to stay under {ko} KB",
     ),
+    "ecraserait_original": (
+        "{nom} est une photo d'origine : elle ne sera pas écrasée",
+        "{nom} is an original photo: it will not be overwritten",
+    ),
     # --- fichiers illisibles (étape 6) ---
     "fichier_vide": ("fichier vide (copie interrompue ?)", "empty file (interrupted copy?)"),
     "trop_grande": (
@@ -206,8 +210,14 @@ TEXTES = {
         "{section} : réglage « {cle} » inconnu (possibles : {possibles})",
         "{section}: setting “{cle}” unknown (possible values: {possibles})",
     ),
+    "section_invalide": (
+        "{section} : doit contenir des réglages sous la forme « clé: valeur »",
+        "{section}: must contain settings written as “key: value”",
+    ),
     # --- interface ---
     "zip_en_cours": ("des photos sont encore en cours de détourage", "some photos are still being cut out"),
+    "aucun_port_libre": ("aucun port libre entre {debut} et {fin}", "no free port between {debut} and {fin}"),
+    "serveur_pas_demarre": ("le serveur local n'a pas démarré", "the local server did not start"),
     # --- ouverture animée de l'application ---
     "intro_mot_1": ("Lumière.", "Light."),
     "intro_mot_2": ("Fond.", "Background."),

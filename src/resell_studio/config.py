@@ -101,6 +101,8 @@ def valeurs_completes(config: dict, nom: str) -> dict:
 
 def _verifier(valeurs: dict, sections) -> dict:
     for section, contenu in sections:
+        if contenu is not None and not isinstance(contenu, dict):
+            raise ErreurConfig(Texte("section_invalide", section=section))
         for cle, v in (contenu or {}).items():
             if cle not in CLES:
                 raise ErreurConfig(Texte("reglage_inconnu", section=section, cle=cle, possibles=", ".join(CLES)))

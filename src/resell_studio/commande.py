@@ -17,14 +17,12 @@ from pathlib import Path
 from .config import ErreurConfig, langue_de, lire_config, reglages_depuis, suffixe_de, trouver_config
 from .traitement.detourage import Detoureur
 from .traitement.fichiers import exporter
-from .traitement.lot import lignes_planche, resume, traiter_lot
+from .traitement.lot import PLANCHE, lignes_planche, resume, traiter_lot
 from .traitement.planche import planche
 from .reglages import FORMATS, MODELES, Reglages
 from .textes import LANGUES, MOTS, Mot, Texte, message_de, traduire
 
 VITESSES = {modele: vitesse for vitesse, modele in MODELES.items()}
-
-PLANCHE = "_planche_controle.jpg"
 
 
 def _mot(valeur: str):
