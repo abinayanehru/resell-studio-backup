@@ -24,8 +24,9 @@ echo "2/3  Installation des bibliothèques (quelques minutes)…"
 .venv/bin/pip install --quiet -e . || { echo "Échec de l'installation (connexion Internet ?)."; fin 1; }
 
 echo "3/3  Vérification et création de l'application…"
-.venv/bin/python -c "import resell_studio, resell_studio.interface.fenetre, rembg, fastapi, webview" || fin 1
-.venv/bin/python -m resell_studio.interface.application > /dev/null || fin 1
+# -P : ne pas chercher de modules dans le dossier du projet (voir application.py).
+.venv/bin/python -P -c "import resell_studio, resell_studio.interface.fenetre, rembg, fastapi, webview" || fin 1
+.venv/bin/python -P -m resell_studio.interface.application > /dev/null || fin 1
 
 echo
 echo "Installation terminée."

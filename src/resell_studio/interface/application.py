@@ -34,7 +34,9 @@ if [ ! -x .venv/bin/python ]; then
   exit 1
 fi
 mkdir -p "$HOME/Library/Logs"
-exec .venv/bin/python -m resell_studio.interface >> "{JOURNAL}" 2>&1
+# -P : Python ne cherche pas de modules dans le dossier du projet (un yaml.py qui y
+# traînerait serait exécuté à la place de la vraie bibliothèque).
+exec .venv/bin/python -P -m resell_studio.interface >> "{JOURNAL}" 2>&1
 """
 
 

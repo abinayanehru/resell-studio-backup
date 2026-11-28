@@ -107,7 +107,7 @@ def test_application_mac(tmp_path):
     lanceur = chemin / "Contents" / "MacOS" / "resell-studio"
     assert os.access(lanceur, os.X_OK)
     script = lanceur.read_text()
-    assert "-m resell_studio.interface" in script and '../../..' in script  # .venv voisin, chemin relatif
+    assert "-P -m resell_studio.interface" in script and '../../..' in script  # .venv voisin, chemin relatif
 
     application.creer(tmp_path)  # recréer par-dessus ne pose pas de problème
     assert len(list(tmp_path.iterdir())) == 1
