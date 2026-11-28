@@ -1,5 +1,9 @@
 # Réglages de Resell Studio.
 #
+# Ce fichier est à toi : les mises à jour de l'outil ne le remplacent pas. Pour revenir aux
+# réglages d'origine, supprime-le ; il sera recréé au prochain lancement.
+# Les changements sont pris en compte au prochain lancement de l'application ou de la commande.
+#
 # Chaque préréglage reprend les valeurs de « commun » et n'écrit que ce qui change.
 # Choisir un préréglage à la commande : .venv/bin/resell-studio photos_brutes/ --prereglage chaussures
 #

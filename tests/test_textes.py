@@ -130,9 +130,9 @@ def lot_varie(tmp_path):
     return entree
 
 
-def test_commande_en_anglais(tmp_path, capsys, monkeypatch):
+def test_commande_en_anglais(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "config.yaml").write_text("prereglages: {cintre: {}}", encoding="utf-8")
+    config_perso.write_text("prereglages: {cintre: {}}", encoding="utf-8")
     entree = lot_varie(tmp_path)
 
     code = main([str(entree), "--output", "pretes", "--language", "en", "--contact-sheet", "--no-cutout", "a_*"], SeuilDetoureur())
@@ -148,12 +148,12 @@ def test_commande_en_anglais(tmp_path, capsys, monkeypatch):
     assert not FRANCAIS.findall(sortie.split("\n", 1)[1]), FRANCAIS.findall(sortie)  # hors chemin du config
 
 
-def test_commande_langue_lue_dans_config(tmp_path, capsys, monkeypatch):
+def test_commande_langue_lue_dans_config(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "config.yaml").write_text("langue: en\nprereglages: {p: {fond: violet}}", encoding="utf-8")
+    config_perso.write_text("langue: en\nprereglages: {p: {fond: violet}}", encoding="utf-8")
     assert main(["x/"], SeuilDetoureur()) == 2
     erreur = capsys.readouterr().err
-    assert erreur.startswith("Settings: ") and "“violet” unknown (possible values:" in erreur
+    assert erreur.startswith(f"Settings ({config_perso}): ") and "“violet” unknown (possible values:" in erreur
 
     with __import__("pytest").raises(SystemExit):
         main(["--help"], SeuilDetoureur())
@@ -162,11 +162,11 @@ def test_commande_langue_lue_dans_config(tmp_path, capsys, monkeypatch):
 
     # --langue l'emporte sur config.yaml
     assert main(["x/", "--langue", "fr"], SeuilDetoureur()) == 2
-    assert capsys.readouterr().err.startswith("Réglages : ")
+    assert capsys.readouterr().err.startswith(f"Réglages ({config_perso}) : ")
 
 
-def test_commande_en_francais_par_defaut(tmp_path, capsys, monkeypatch):
+def test_commande_en_francais_par_defaut(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "config.yaml").write_text("prereglages: {p: {}}", encoding="utf-8")
+    config_perso.write_text("prereglages: {p: {}}", encoding="utf-8")
     assert main(["introuvable/"], SeuilDetoureur()) == 2
     assert capsys.readouterr().err.startswith("Dossier introuvable : ")

@@ -1,10 +1,13 @@
 import hashlib
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from resell_studio.config import CONFIG_PAR_DEFAUT, ErreurConfig, lire_config, reglages_depuis
+from resell_studio import config as module_config
+from resell_studio.config import CONFIG_PAR_DEFAUT, ErreurConfig, dossier_reglages, lire_config, reglages_depuis, trouver_config
 from resell_studio.traitement.lot import resume, series, traiter_lot
 from resell_studio.traitement.lumiere import ajuster_rendu
 from resell_studio.reglages import Reglages, ReglagesLumiere
@@ -47,6 +50,52 @@ def test_config_livree_valide_pour_chaque_prereglage():
     nom, r = reglages_depuis(config)
     assert nom == "vetement_cintre" and r.cadrage.format == "3:4" and r.detourage.ombre
     assert not reglages_depuis(config, "a_plat")[1].detourage.ombre
+
+
+def test_config_personnelle_creee_au_premier_lancement(tmp_path, monkeypatch, config_perso):
+    # Un config.yaml du dossier courant n'est plus lu (seulement avec --config).
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("prereglages: {p: {fond: violet}}", encoding="utf-8")
+
+    assert trouver_config() == config_perso
+    assert config_perso.read_bytes() == CONFIG_PAR_DEFAUT.read_bytes()
+    assert trouver_config(tmp_path / "config.yaml") == tmp_path / "config.yaml"
+
+    # Ensuite, le fichier de l'utilisateur est gardé tel quel.
+    config_perso.write_text("prereglages: {mien: {}}", encoding="utf-8")
+    assert trouver_config() == config_perso
+    assert list(lire_config(config_perso)["prereglages"]) == ["mien"]
+    assert sorted(p.name for p in config_perso.parent.iterdir()) == ["config.yaml"]
+
+
+def test_ancienne_config_du_projet_reprise(tmp_path, monkeypatch, config_perso):
+    ancienne = tmp_path / "projet" / "config.yaml"
+    ancienne.parent.mkdir()
+    ancienne.write_text("prereglages: {a_moi: {fond: beige}}", encoding="utf-8")
+    monkeypatch.setattr(module_config, "ANCIENNE_CONFIG", ancienne)
+
+    assert trouver_config() == config_perso
+    assert config_perso.read_text(encoding="utf-8") == ancienne.read_text(encoding="utf-8")
+    assert ancienne.exists()  # l'original n'est pas déplacé
+
+
+def test_dossier_personnel_impossible_a_creer(tmp_path, monkeypatch):
+    (tmp_path / "fichier").write_text("", encoding="utf-8")
+    monkeypatch.setattr(module_config, "dossier_reglages", lambda: tmp_path / "fichier" / "reglages")
+    assert trouver_config() == CONFIG_PAR_DEFAUT  # lu sans être copié
+
+
+@pytest.mark.parametrize("systeme, variables, attendu", [
+    ("darwin", {}, Path.home() / "Library" / "Application Support" / "Resell Studio"),
+    ("win32", {"APPDATA": "/appdata"}, Path("/appdata") / "Resell Studio"),
+    ("linux", {"XDG_CONFIG_HOME": "/xdg"}, Path("/xdg") / "resell-studio"),
+    ("linux", {"XDG_CONFIG_HOME": ""}, Path.home() / ".config" / "resell-studio"),
+])
+def test_dossier_reglages_selon_le_systeme(monkeypatch, systeme, variables, attendu):
+    monkeypatch.setattr(sys, "platform", systeme)
+    for nom, valeur in variables.items():
+        monkeypatch.setenv(nom, valeur)
+    assert dossier_reglages() == attendu  # la fonction d'origine, pas celle des tests
 
 
 def test_prereglage_complete_les_reglages_communs(tmp_path):
@@ -162,10 +211,10 @@ def test_resume_signale_les_abandons_et_les_echecs(tmp_path):
 # --- commande python -m resell_studio --------------------------------------------------
 
 
-def test_commande_complete(tmp_path, capsys, monkeypatch):
+def test_commande_complete(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
     photo(tmp_path / "photos_brutes" / "a.jpg")
-    (tmp_path / "config.yaml").write_text(
+    config_perso.write_text(
         'prereglage: cintre\nprereglages:\n  cintre: {}\n  plat: {format: "1:1", ombre: false}\n', encoding="utf-8"
     )
 
@@ -178,13 +227,13 @@ def test_commande_complete(tmp_path, capsys, monkeypatch):
     assert (tmp_path / "pretes" / "_planche_controle.jpg").exists()
 
 
-def test_commande_erreurs(tmp_path, capsys, monkeypatch):
+def test_commande_erreurs(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "config.yaml").write_text("prereglages: {p: {fond: violet}}", encoding="utf-8")
+    config_perso.write_text("prereglages: {p: {fond: violet}}", encoding="utf-8")
     assert main(["x/"], SeuilDetoureur()) == 2
     assert "violet" in capsys.readouterr().err
 
-    (tmp_path / "config.yaml").write_text("prereglages: {p: {}}", encoding="utf-8")
+    config_perso.write_text("prereglages: {p: {}}", encoding="utf-8")
     assert main(["introuvable/"], SeuilDetoureur()) == 2
     assert "introuvable" in capsys.readouterr().err
 
@@ -218,14 +267,14 @@ def test_vitesse_de_detourage(tmp_path):
         ecrire(tmp_path, "detourage: turbo\nprereglages: {p: {}}")
 
 
-def test_suffixe_reglable(tmp_path, capsys, monkeypatch):
+def test_suffixe_reglable(tmp_path, capsys, monkeypatch, config_perso):
     monkeypatch.chdir(tmp_path)
     photo(tmp_path / "brutes" / "a.jpg")
-    (tmp_path / "config.yaml").write_text("suffixe: -leboncoin\nprereglages: {p: {}}", encoding="utf-8")
+    config_perso.write_text("suffixe: -leboncoin\nprereglages: {p: {}}", encoding="utf-8")
     assert main(["brutes", "--sortie", "pretes"], SeuilDetoureur()) == 0
     assert (tmp_path / "pretes" / "a-leboncoin.jpg").exists()
 
     for mauvais in ['""', "../x", "-é"]:
-        (tmp_path / "config.yaml").write_text(f"suffixe: {mauvais}\nprereglages: {{p: {{}}}}", encoding="utf-8")
+        config_perso.write_text(f"suffixe: {mauvais}\nprereglages: {{p: {{}}}}", encoding="utf-8")
         assert main(["brutes"], SeuilDetoureur()) == 2
         assert "suffixe" in capsys.readouterr().err

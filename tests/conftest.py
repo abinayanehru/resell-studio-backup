@@ -2,6 +2,9 @@
 
 Et la règle « 100 % local » (AGENTS.md) : pendant chaque test, toute connexion vers une autre
 machine échoue. Un appel réseau ajouté un jour dans le code fait donc échouer les tests qui y passent.
+
+Les réglages personnels (config.yaml hors du projet) sont lus dans un dossier temporaire : les
+tests ne touchent jamais ceux de la machine.
 """
 
 import socket
@@ -10,6 +13,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from resell_studio import config
 from resell_studio.traitement.lumiere import lineaire_vers_srgb, srgb_vers_lineaire
 
 LOCALES = {"127.0.0.1", "::1", "localhost"}
@@ -44,6 +48,15 @@ def sans_reseau(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
     monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+
+
+@pytest.fixture(autouse=True)
+def config_perso(tmp_path_factory, monkeypatch):
+    """Chemin du config.yaml personnel pendant le test (pas encore créé)."""
+    dossier = tmp_path_factory.mktemp("reglages")
+    monkeypatch.setattr(config, "dossier_reglages", lambda: dossier)
+    monkeypatch.setattr(config, "ANCIENNE_CONFIG", dossier / "ancien" / "config.yaml")
+    return dossier / "config.yaml"
 
 
 def fabriquer_photo(

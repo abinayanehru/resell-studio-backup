@@ -52,6 +52,7 @@ def page_intro(langue: str) -> str:
         # L'accroche s'affiche en français puis en anglais, quelle que soit la langue choisie.
         **{f"MOT_{l.upper()}_{i}": traduire(Texte(f"intro_mot_{i}"), l) for l in ("fr", "en") for i in (1, 2, 3)},
         "PAR": traduire(Texte("intro_par"), langue),
+        "OUVRIR_REGLAGES": traduire(Texte("ouvrir_reglages"), langue),
     }
     page = INTRO.read_text(encoding="utf-8")
     for cle, valeur in valeurs.items():
@@ -70,9 +71,15 @@ class Pont:
     une vraie boîte « Enregistrer sous… » du système.
     """
 
-    def __init__(self, atelier=None):
+    def __init__(self, atelier=None, chemin_config: Path | None = None):
         self._atelier = atelier  # attaché quand le serveur a démarré
         self._fenetre = None  # attachée une fois la fenêtre créée
+        # Connu avant le serveur : l'écran d'ouverture l'ouvre si les réglages sont invalides.
+        self._chemin_config = chemin_config or (atelier.config_chemin if atelier else None)
+
+    def ouvrir_reglages(self) -> dict:
+        ouvrir_dans_editeur(self._chemin_config)
+        return {"chemin": str(self._chemin_config)}
 
     def enregistrer_zip(self, parametres: dict) -> dict:
         from .serveur import NOM_ZIP, lire_parametres
@@ -102,6 +109,16 @@ def montrer_dans_le_finder(chemin: Path) -> None:
         subprocess.run(["open", "-R", str(chemin)], check=False)
 
 
+def ouvrir_dans_editeur(chemin: Path) -> None:
+    """config.yaml dans l'éditeur de texte du système (TextEdit sur Mac, en texte brut)."""
+    if sys.platform == "darwin":
+        subprocess.run(["open", "-t", str(chemin)], check=False)
+    elif sys.platform == "win32":
+        subprocess.Popen(["notepad.exe", str(chemin)])
+    else:
+        subprocess.run(["xdg-open", str(chemin)], check=False)
+
+
 def _nommer_application() -> None:
     """Nom affiché dans la barre des menus (sinon « Python »). Avant de créer l'application."""
     try:
@@ -122,7 +139,7 @@ def main() -> None:
         langue = langue_de(lire_config(chemin_config))
     except ErreurConfig:
         langue = "fr"  # l'erreur sera expliquée sur l'écran d'ouverture
-    pont = Pont()
+    pont = Pont(chemin_config=chemin_config)
     fenetre = webview.create_window(
         NOM,
         html=page_intro(langue),
@@ -163,7 +180,9 @@ def main() -> None:
             fenetre.evaluate_js(f"serveurPret({json.dumps(f'http://127.0.0.1:{port}/?intro=1')})")
         except Exception as erreur:  # réglages invalides, port introuvable… : on l'affiche
             print(f"Démarrage impossible : {erreur}", file=sys.stderr, flush=True)
-            fenetre.evaluate_js(f"echec({json.dumps(traduire(message_de(erreur), langue))})")
+            reglages = isinstance(erreur, ErreurConfig)
+            texte = Texte("erreur_reglages", chemin=chemin_config, erreur=message_de(erreur)) if reglages else message_de(erreur)
+            fenetre.evaluate_js(f"echec({json.dumps(traduire(texte, langue))}, {json.dumps(reglages)})")
 
     # private_mode=False : la page retient la langue choisie d'une fois sur l'autre.
     webview.start(demarrer, private_mode=False, icon=str(ICONE), localization=textes_natifs(langue))

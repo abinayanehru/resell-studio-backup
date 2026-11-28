@@ -35,6 +35,20 @@ def client():
     return TestClient(creer_app(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())), base_url=LOCAL)
 
 
+def test_chemin_des_reglages_et_erreur_expliquee(tmp_path):
+    chemin = tmp_path / "config.yaml"
+    chemin.write_text("prereglages: {p: {}}", encoding="utf-8")
+    client = TestClient(creer_app(Atelier(chemin, SeuilDetoureur())), base_url=LOCAL)
+    assert client.get("/api/reglages").json() == {"chemin": str(chemin)}
+
+    # Fichier modifié pendant que l'interface tourne : l'erreur dit quel fichier corriger.
+    chemin.write_text("prereglages: {p: {fond: violet}}", encoding="utf-8")
+    reponse = client.get("/api/etat?langue=en")
+    assert reponse.status_code == 500
+    assert reponse.json()["detail"].startswith(f"Settings ({chemin}): ") and "violet" in reponse.json()["detail"]
+    assert client.get("/api/reglages").status_code == 200  # le lien reste utilisable
+
+
 def attendre(client, limite=30):
     fin = time.monotonic() + limite
     while time.monotonic() < fin:

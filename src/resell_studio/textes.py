@@ -218,6 +218,7 @@ TEXTES = {
     "zip_en_cours": ("des photos sont encore en cours de détourage", "some photos are still being cut out"),
     "aucun_port_libre": ("aucun port libre entre {debut} et {fin}", "no free port between {debut} and {fin}"),
     "serveur_pas_demarre": ("le serveur local n'a pas démarré", "the local server did not start"),
+    "ouvrir_reglages": ("Modifier les réglages", "Edit settings"),
     # --- ouverture animée de l'application ---
     "intro_mot_1": ("Lumière.", "Light."),
     "intro_mot_2": ("Fond.", "Background."),
@@ -250,7 +251,7 @@ TEXTES = {
     "aide_entree": ("dossier des photos brutes (sous-dossiers compris)", "folder of raw photos (subfolders included)"),
     "aide_sortie": ("dossier des photos prêtes (défaut : pretes/)", "folder for the finished photos (default: pretes/)"),
     "aide_prereglage": ("nom d'un préréglage de config.yaml", "name of a preset from config.yaml"),
-    "aide_config": ("fichier de réglages (défaut : config.yaml)", "settings file (default: config.yaml)"),
+    "aide_config": ("fichier de réglages (défaut : {chemin})", "settings file (default: {chemin})"),
     "aide_ne_pas_detourer": (
         "noms de fichiers (jokers acceptés, ex. 'etiquette*') à laisser sans détourage",
         "file names (wildcards allowed, e.g. 'label*') to leave without cut-out",
@@ -260,7 +261,7 @@ TEXTES = {
         "langue des messages : fr ou en (défaut : celle de config.yaml)",
         "language of the messages: fr or en (default: the one in config.yaml)",
     ),
-    "erreur_reglages": ("Réglages : {erreur}", "Settings: {erreur}"),
+    "erreur_reglages": ("Réglages ({chemin}) : {erreur}", "Settings ({chemin}): {erreur}"),
     "dossier_introuvable": ("Dossier introuvable : {dossier}", "Folder not found: {dossier}"),
     "aucune_photo_dans": ("Aucune photo trouvée dans {dossier}/", "No photos found in {dossier}/"),
     "planche_controle": ("Planche de contrôle : {chemin}", "Contact sheet: {chemin}"),

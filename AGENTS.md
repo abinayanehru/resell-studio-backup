@@ -92,7 +92,19 @@ uniformise ; il ne doit pas réinventer la photo.
 ## Utilisation au quotidien (étape 4)
 
 - `resell-studio photos_brutes/ --sortie pretes/ [--prereglage a_plat] [--ne-pas-detourer 'etiq*'] [--planche]`
-- Réglages dans `config.yaml` (racine du projet, ou dossier courant, ou `--config`) : section
+- Réglages dans le `config.yaml` personnel, hors du dossier du projet (`config.dossier_reglages`) :
+  `~/Library/Application Support/Resell Studio/` (Mac), `%APPDATA%\Resell Studio\` (Windows),
+  `~/.config/resell-studio/` (Linux, ou `$XDG_CONFIG_HOME`). Créé au premier lancement en copiant
+  l'ancien `config.yaml` de la racine du projet s'il existe (1.0.x), sinon le modèle
+  `src/resell_studio/config_modele.yaml`. Les mises à jour ne le remplacent jamais. `--config` lit
+  un autre fichier ; le dossier courant n'est plus consulté (l'application se lance depuis le
+  dossier du projet et y lirait un vieux fichier oublié). Si le dossier personnel ne peut pas être
+  créé, le modèle est lu sans copie. Les erreurs de réglages donnent le chemin du fichier.
+  Lien « Modifier les réglages… » en bas de la colonne de gauche : dans la fenêtre, `Pont.ouvrir_reglages`
+  ouvre le fichier dans l'éditeur de texte (`open -t`, Bloc-notes, xdg-open) ; dans un navigateur,
+  la page affiche le chemin (`/api/reglages`). Réglages invalides au démarrage de l'application :
+  l'écran d'ouverture montre l'erreur et un bouton qui ouvre le fichier.
+- Contenu de `config.yaml` : section
   `commun` puis préréglages nommés (`vetement_cintre`, `a_plat`, `chaussures`) qui n'écrivent
   que ce qui change. Clés : fond, format, marge, ombre, nettete, luminosite, echelle ; toute
   erreur est expliquée en français (le format s'écrit entre guillemets : YAML lit 3:4 comme 184).
@@ -220,7 +232,8 @@ uniformise ; il ne doit pas réinventer la photo.
 ```
 src/resell_studio/
   commande.py      commande `resell-studio` / `python -m resell_studio` (traitement d'un dossier)
-  config.py        lecture et vérification de config.yaml (table CLES)
+  config.py        emplacement, création et vérification de config.yaml (table CLES)
+  config_modele.yaml  modèle copié comme config.yaml de l'utilisateur au premier lancement
   reglages.py      tous les paramètres et leurs valeurs par défaut, avec leur raison d'être
   textes.py        catalogue des messages montrés à l'utilisateur (fr / en)
   traitement/      fichiers, lumiere, detourage, cadrage, controle, pipeline, lot, planche
@@ -230,7 +243,6 @@ src/resell_studio/
 tests/             tests pytest (aucune photo réelle dans le dépôt)
 outils/            mise au point : photos_synthese.py, etalonner_controle.py, comparer_modeles.py
 docs/              images du README
-config.yaml        réglages utilisateur et préréglages
 installer.command  double-clic (Mac) : crée .venv, installe tout et crée « Resell Studio.app »
 README.md          page GitHub et mode d'emploi complet, en anglais (un seul README)
 CHANGELOG.md       changements par version (à compléter à chaque version, en anglais)
@@ -313,9 +325,9 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
    ignorés). README : installation et usage en ligne de commande et dans le navigateur ;
    systèmes déclarés dans `pyproject.toml`. Pas encore essayé : la fenêtre pywebview sur ces
    systèmes (Edge WebView2 sous Windows, GTK ou Qt à installer sous Linux).
-3. Ranger les réglages personnels hors du dossier du projet (`~/Library/Application
-   Support/`) : aujourd'hui, remplacer le dossier perd `config.yaml`, et `git pull` entre en
-   conflit s'il a été modifié.
+3. **Fait** (28 novembre 2026) : réglages personnels hors du dossier du projet (voir
+   « Utilisation au quotidien »). Remplacer le dossier ne perd plus `config.yaml`, et `git pull`
+   n'entre plus en conflit avec lui.
 4. Numéro de version à un seul endroit (aujourd'hui `pyproject.toml` et `__init__.py`).
 5. Installeur Windows, si des utilisateurs le demandent.
 

@@ -59,6 +59,7 @@ resell-studio-app = "resell_studio.interface.fenetre:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"resell_studio" = ["config_modele.yaml"]
 "resell_studio.interface" = ["page.html", "intro.html", "icone.png"]
 
 [tool.pytest.ini_options]
