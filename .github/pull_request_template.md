@@ -9,6 +9,7 @@
       model download by rembg).
 - [ ] No real photos added to the repository (synthetic images only).
 - [ ] New user-facing messages go through `Texte(...)`, with French and English in `textes.py`.
+- [ ] A change users will notice has a line in `CHANGELOG.md`.
 
 ## Sensitive files
 

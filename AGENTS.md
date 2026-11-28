@@ -177,7 +177,7 @@ uniformise ; il ne doit pas réinventer la photo.
 - `controle.controler()` renvoie les défauts de prise de vue (`Defaut` : code, titre court pour le
   badge, phrase « problème + Pour la refaire : … »). Mesures sur l'original réduit à 2000 px
   et sur la photo corrigée, avant la pose sur fond uni. Seuils dans `ReglagesControle`,
-  étalonnés sur 24 photos de synthèse (`gen_defauts.py`) : aucune fausse alerte, chaque
+  étalonnés sur 24 photos de synthèse (`outils/photos_synthese.py`) : aucune fausse alerte, chaque
   défaut trouvé.
 - **Flou** : largeur des contours les plus nets = pente / courbure (≈ σ gaussien, insensible
   au contraste). Calculée par orientation de contour, on garde la pire : un bougé ne floute
@@ -233,6 +233,10 @@ docs/              images du README
 config.yaml        réglages utilisateur et préréglages
 installer.command  double-clic (Mac) : crée .venv, installe tout et crée « Resell Studio.app »
 README.md          page GitHub et mode d'emploi complet, en anglais (un seul README)
+CHANGELOG.md       changements par version (à compléter à chaque version, en anglais)
+SECURITY.md        signaler une faille en privé, ce qui est concerné
+AGENTS.md          ce fichier : contraintes, décisions et conventions (CLAUDE.md l'importe)
+.github/           modèles de pull request et d'issue (avertissement vie privée sur les photos)
 photos_test/       vraies photos de référence, locales seulement (ignorées par git)
 ```
 

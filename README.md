@@ -215,11 +215,15 @@ steer the tools used to write the code:
 The tool must stay fully local: a change that sends anything over the network (beyond the one-time
 model download) will not be merged.
 
+Changes between versions are listed in [`CHANGELOG.md`](CHANGELOG.md). To report a security
+problem privately, see [`SECURITY.md`](SECURITY.md).
+
 ## Status
 
 The quality thresholds were calibrated on synthetic photos (the images above are synthetic too).
-Feedback with real-world photos is welcome: open an issue with the original photo and what went
-wrong.
+Feedback with real-world photos is welcome: open an issue with the photo and what went wrong.
+Issues are public, so first remove the photo's location (on an iPhone: Share → Options → turn
+Location off) and check that nothing personal shows in the background.
 
 ## License
 
