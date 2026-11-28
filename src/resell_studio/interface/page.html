@@ -766,7 +766,7 @@ async function telechargerZip() {
     if (fenetre?.enregistrer_zip) {
       const resultat = await fenetre.enregistrer_zip(Object.fromEntries(new URLSearchParams(parametres())));
       if (resultat?.erreur) message(t("zip_impossible") + resultat.erreur);
-      else if (resultat?.chemin) message(t("zip_enregistre", resultat.chemin.split("/").pop()));
+      else if (resultat?.chemin) message(t("zip_enregistre", resultat.chemin.split(/[\\/]/).pop()));
       return;
     }
     const blob = await (await api("/api/zip?" + parametres())).blob();
