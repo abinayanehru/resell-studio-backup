@@ -1,0 +1,53 @@
+# Réglages de Resell Studio.
+#
+# Chaque préréglage reprend les valeurs de « commun » et n'écrit que ce qui change.
+# Choisir un préréglage à la commande : .venv/bin/resell-studio photos_brutes/ --prereglage chaussures
+#
+# Réglages possibles :
+#   fond        blanc | gris_clair | beige   (gris_clair met mieux en valeur les vêtements blancs)
+#   format      "3:4" (1200×1600) | "1:1" (1600×1600) | "4:5" (1280×1600)   ← entre guillemets
+#   marge       espace autour de l'article, en part du petit côté (0.08 = 8 %)
+#   ombre       true | false   ombre douce sous l'article, pour qu'il ne paraisse pas flotter
+#   nettete     0 (aucune) à 1 (forte)
+#   luminosite  -1 à 1, en IL, après la correction automatique (0.3 = un peu plus clair)
+#   contraste   -1 (plus doux) à 1 (plus marqué) ; le blanc et le noir ne bougent pas
+#   echelle     serie (tous les articles d'un dossier à la même échelle) | photo (chacun remplit le cadre)
+
+prereglage: vetement_cintre   # utilisé quand --prereglage n'est pas donné
+
+# Ajouté au nom des photos prêtes : IMG_1234.HEIC → IMG_1234-vinted.jpg
+# (lettres sans accent, chiffres, - ou _ ; par exemple -leboncoin ou -annonce).
+suffixe: -vinted
+
+# Langue de l'interface à l'ouverture : fr (français) ou en (anglais). On peut aussi la
+# changer à tout moment dans l'interface, en haut à droite.
+langue: fr
+
+# Vitesse du détourage, pour toutes les photos :
+#   precis  ≈ 15 s par photo sur ce Mac ; bords nets, rayures et vêtements sombres respectés
+#   rapide  ≈ 2 s par photo ; peut effacer des rayures claires ou trouer un vêtement noir
+detourage: precis
+
+commun:
+  fond: blanc
+  format: "3:4"
+  marge: 0.08
+  ombre: true
+  nettete: 0.5
+  luminosite: 0.0
+  contraste: 0.0
+  echelle: serie
+
+prereglages:
+  # Vêtement suspendu sur cintre, photographié de face.
+  vetement_cintre: {}
+
+  # Vêtement posé à plat, photographié du dessus : il ne projette pas d'ombre « vers le bas ».
+  a_plat:
+    ombre: false
+    marge: 0.06
+
+  # Chaussures posées au sol : l'ombre les pose, la netteté fait ressortir cuir et coutures.
+  chaussures:
+    marge: 0.10
+    nettete: 0.7

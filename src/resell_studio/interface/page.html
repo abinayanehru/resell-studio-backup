@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resell Studio</title>
+<link rel="icon" href="data:,">
+<style>
+  /* Aucune ressource en ligne : polices système, pas de bibliothèque. */
+  :root {
+    --fond: #f4f4f2;
+    --carte: #ffffff;
+    --texte: #1d1f21;
+    --doux: #6b6f74;
+    --bord: #dcdcd8;
+    --accent: #0b7a75;
+    --accent-clair: #e3f2f1;
+    --alerte: #b45309;
+    --alerte-clair: #fdf3e6;
+    --erreur: #b42318;
+    --scene: #e6e6e3;
+    --rayon: 10px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--texte); background: var(--fond);
+    display: grid; grid-template-rows: auto 1fr;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    background: var(--carte); border-bottom: 1px solid var(--bord);
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  #statut { color: var(--doux); flex: 1; }
+  .bouton {
+    border: 1px solid var(--bord); background: var(--carte); border-radius: 8px; padding: 8px 14px;
+  }
+  .bouton:hover { border-color: #b9b9b4; }
+  .principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .principal:hover { background: #096a66; border-color: #096a66; }
+  .bouton:disabled { opacity: .5; cursor: default; }
+
+  .page { display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+  aside {
+    background: var(--carte); border-right: 1px solid var(--bord); padding: 18px 18px 24px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 18px;
+  }
+  .champ > .titre { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 7px; }
+  .champ .valeur { font-weight: 500; color: var(--doux); font-variant-numeric: tabular-nums; }
+  select { width: 100%; padding: 7px 9px; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .choix { display: flex; gap: 6px; }
+  .choix label { flex: 1; }
+  .choix input { position: absolute; opacity: 0; pointer-events: none; }
+  .choix input + span {
+    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 4px;
+    border: 1px solid var(--bord); border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px;
+  }
+  .choix input:checked + span { border-color: var(--accent); background: var(--accent-clair); color: var(--accent); font-weight: 600; }
+  .choix input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pastille { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #c8c8c3; flex: none; }
+  .case { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+  .case input { accent-color: var(--accent); margin: 2px 0 0; }
+  .case small { display: block; color: var(--doux); }
+  #modifie { font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; }
+
+  main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
+  .vue { display: grid; grid-template-columns: 1fr 280px; min-height: 0; }
+  .vue:has(#details[hidden]) { grid-template-columns: 1fr; }
+  .scene {
+    position: relative; background: var(--scene); display: flex; align-items: center; justify-content: center;
+    padding: 22px; min-height: 0; overflow: hidden;
+  }
+  .scene img {
+    max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 1px 6px rgba(0,0,0,.14);
+    cursor: pointer; user-select: none; -webkit-user-drag: none; display: none;
+  }
+  .scene img.visible { display: block; }
+  .etiquette {
+    position: absolute; top: 14px; left: 14px; background: rgba(29,31,33,.78); color: #fff;
+    font-size: 12px; font-weight: 600; letter-spacing: .06em; padding: 4px 9px; border-radius: 6px;
+  }
+  .bascule { position: absolute; top: 12px; right: 14px; display: flex; background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; }
+  .bascule button { border: 0; background: none; padding: 6px 14px; }
+  .bascule button.actif { background: var(--texte); color: #fff; }
+  .calcul {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: none;
+    background: rgba(29,31,33,.8); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px;
+  }
+  .calcul.visible { display: block; }
+  .vide { text-align: center; color: var(--doux); max-width: 380px; }
+  .vide strong { display: block; color: var(--texte); font-size: 18px; margin-bottom: 6px; }
+  .vide .bouton { margin-top: 14px; }
+
+  .details { background: var(--carte); border-left: 1px solid var(--bord); padding: 16px; overflow-y: auto; }
+  .details h2 { font-size: 14px; margin: 0 0 4px; word-break: break-all; }
+  .details .methode { display: inline-block; margin: 4px 0 12px; }
+  .details ul { margin: 6px 0 14px; padding-left: 18px; color: var(--alerte); }
+  .details .aide { color: var(--doux); font-size: 12.5px; margin-top: 16px; }
+  kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--bord); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--fond); }
+
+  .bandeau {
+    display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; background: var(--carte);
+    border-top: 1px solid var(--bord); align-items: stretch;
+  }
+  .vignette {
+    flex: none; width: 128px; border: 2px solid transparent; border-radius: var(--rayon); padding: 4px;
+    background: var(--fond); cursor: pointer; position: relative; text-align: left;
+  }
+  .vignette.choisie { border-color: var(--accent); background: var(--accent-clair); }
+  .vignette .image { height: 120px; display: flex; align-items: center; justify-content: center; background: var(--scene); border-radius: 6px; overflow: hidden; }
+  .vignette img { max-width: 100%; max-height: 100%; }
+  .vignette .nom { font-size: 11.5px; margin: 4px 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vignette .case { font-size: 11.5px; gap: 5px; margin: 2px; }
+  .vignette .retirer {
+    position: absolute; top: 7px; right: 7px; width: 22px; height: 22px; border-radius: 50%; border: 0;
+    background: rgba(29,31,33,.7); color: #fff; line-height: 22px; padding: 0; font-size: 14px; display: none;
+  }
+  .vignette:hover .retirer, .vignette .retirer:focus-visible { display: block; }
+  .vignette:hover .badge { max-width: calc(100% - 46px); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: var(--fond); color: var(--doux); border: 1px solid var(--bord); }
+  .badge.ok { background: var(--accent-clair); color: var(--accent); border-color: transparent; }
+  .badge.attention { background: var(--alerte-clair); color: var(--alerte); border-color: transparent; }
+  .badge.erreur { background: #fde8e6; color: var(--erreur); border-color: transparent; }
+  .vignette .image { position: relative; }
+  .refaire {
+    position: absolute; right: 5px; bottom: 5px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--erreur); color: #fff; font-weight: 700; font-size: 13px; line-height: 22px;
+    text-align: center; box-shadow: 0 0 0 2px #fff;
+  }
+  .defaut {
+    border-left: 3px solid var(--erreur); background: #fdf0ee; border-radius: 0 8px 8px 0;
+    padding: 8px 10px; margin: 0 0 10px; font-size: 13px;
+  }
+  .defaut strong { display: block; color: var(--erreur); margin-bottom: 2px; }
+  .defaut p { margin: 0; }
+  .vignette .badge {
+    position: absolute; left: 9px; top: 9px; max-width: calc(100% - 14px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ajouter {
+    flex: none; width: 128px; border: 2px dashed var(--bord); border-radius: var(--rayon); background: none;
+    color: var(--doux); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .ajouter:hover { border-color: var(--accent); color: var(--accent); }
+  .ajouter b { font-size: 24px; font-weight: 400; line-height: 1; }
+
+  #depot {
+    position: fixed; inset: 0; background: rgba(11,122,117,.12); border: 3px dashed var(--accent);
+    display: none; align-items: center; justify-content: center; font-size: 20px; font-weight: 600;
+    color: var(--accent); z-index: 10; pointer-events: none;
+  }
+  #depot.visible { display: flex; }
+  #message {
+    position: fixed; bottom: 180px; left: 50%; transform: translateX(-50%); background: var(--texte); color: #fff;
+    padding: 9px 16px; border-radius: 8px; display: none; z-index: 11; max-width: 80vw;
+  }
+  #message.visible { display: block; }
+  /* Entrée de l'interface juste après l'animation d'ouverture de l'application (?intro=1). */
+  body.entree header { animation: entree-haut 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  body.entree aside { animation: entree-gauche 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+  body.entree .scene { animation: entree-fondu 0.8s ease-out 0.16s both; }
+  body.entree .bandeau { animation: entree-bas 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both; }
+  @keyframes entree-haut { from { opacity: 0; transform: translateY(-14px); } }
+  @keyframes entree-gauche { from { opacity: 0; transform: translateX(-24px); } }
+  @keyframes entree-bas { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes entree-fondu { from { opacity: 0; transform: scale(0.985); } }
+  @media (prefers-reduced-motion: reduce) { body.entree * { animation: none !important; } }
+  .langue { display: flex; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; }
+  .langue button { border: 0; background: var(--carte); padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--doux); }
+  .langue button.actif { background: var(--texte); color: #fff; }
+</style>
+</head>
+<body>
+<script>
+  // Avant le premier affichage : l'interface entre en douceur après l'ouverture animée.
+  if (new URLSearchParams(location.search).has("intro")) {
+    document.body.classList.add("entree");
+    history.replaceState(null, "", location.pathname);  // un rechargement ne rejoue pas l'entrée
+  }
+</script>
+<header>
+  <h1 data-t="titre">Resell Studio</h1>
+  <span id="statut"></span>
+  <div class="langue" role="group" data-t-aria="langue">
+    <button data-langue="fr" title="Français">FR</button><button data-langue="en" title="English">EN</button>
+  </div>
+  <button class="bouton principal" id="zip" disabled></button>
+</header>
+
+<div class="page">
+  <aside>
+    <div class="champ">
+      <div class="titre"><span data-t="prereglage"></span><button id="modifie" data-t="revenir" hidden></button></div>
+      <select id="prereglage"></select>
+    </div>
+    <div class="champ">
+      <div class="titre" data-t="fond"></div>
+      <div class="choix" id="fonds"></div>
+    </div>
+    <div class="champ">
+      <div class="titre" data-t="format"></div>
+      <div class="choix" id="formats"></div>
+    </div>
+    <div class="champ">
+      <div class="titre"><span data-t="luminosite"></span><span class="valeur" id="v-luminosite"></span></div>
+      <input type="range" id="luminosite" min="-1" max="1" step="0.05">
+    </div>
+    <div class="champ">
+      <div class="titre"><span data-t="contraste"></span><span class="valeur" id="v-contraste"></span></div>
+      <input type="range" id="contraste" min="-1" max="1" step="0.05">
+    </div>
+    <div class="champ">
+      <div class="titre"><span data-t="marge"></span><span class="valeur" id="v-marge"></span></div>
+      <input type="range" id="marge" min="0" max="0.3" step="0.01">
+    </div>
+    <div class="champ">
+      <div class="titre"><span data-t="nettete"></span><span class="valeur" id="v-nettete"></span></div>
+      <input type="range" id="nettete" min="0" max="1" step="0.05">
+    </div>
+    <label class="case"><input type="checkbox" id="ombre">
+      <span><span data-t="ombre"></span><small data-t="ombre_aide"></small></span></label>
+    <label class="case"><input type="checkbox" id="echelle">
+      <span><span data-t="echelle"></span><small data-t="echelle_aide"></small></span></label>
+  </aside>
+
+  <main>
+    <div class="vue">
+      <div class="scene" id="scene">
+        <div class="vide" id="vide">
+          <strong data-t="vide_titre"></strong>
+          <span data-t="vide_texte"></span>
+          <br><button class="bouton principal" id="choisir" data-t="choisir"></button>
+        </div>
+        <img id="img-avant" data-t-alt="alt_avant" alt="">
+        <img id="img-apres" data-t-alt="alt_apres" alt="">
+        <span class="etiquette" id="etiquette" hidden></span>
+        <div class="bascule" id="bascule" hidden>
+          <button data-vue="avant" data-t="avant"></button><button data-vue="apres" data-t="apres" class="actif"></button>
+        </div>
+        <div class="calcul" id="calcul"></div>
+      </div>
+      <div class="details" id="details" hidden></div>
+    </div>
+    <div class="bandeau" id="bandeau">
+      <button class="ajouter" id="ajouter"><b>+</b><span data-t="ajouter"></span></button>
+    </div>
+  </main>
+</div>
+
+<div id="depot" data-t="depot"></div>
+<div id="message"></div>
+<input type="file" id="fichiers" multiple accept="image/*,.heic,.heif" hidden>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+// --- textes de l'interface (français par défaut, anglais) ---------------------------
+// Les messages venant du traitement (alertes, photos à refaire) sont traduits par le serveur.
+const TEXTES = {
+  fr: {
+    titre: "Resell Studio",
+    langue: "Langue",
+    aucune_photo: "Aucune photo",
+    zip: "Tout télécharger (.zip)",
+    zip_attente: "Tout télécharger (.zip) — patiente…",
+    zip_preparation: "Préparation du zip…",
+    prereglage: "Préréglage",
+    revenir: "revenir au préréglage",
+    fond: "Fond",
+    format: "Format",
+    luminosite: "Luminosité",
+    contraste: "Contraste",
+    marge: "Marge",
+    nettete: "Netteté",
+    ombre: "Ombre douce",
+    ombre_aide: "évite l'effet « vêtement qui flotte »",
+    echelle: "Même échelle pour toutes les photos",
+    echelle_aide: "pour un seul article : face, dos, détails",
+    vide_titre: "Glisse tes photos ici",
+    vide_texte: "JPEG, PNG ou HEIC, plusieurs à la fois. Elles restent sur ton ordinateur ; les fichiers d'origine ne sont jamais modifiés.",
+    choisir: "Choisir des photos",
+    ajouter: "Ajouter",
+    depot: "Dépose les photos pour les ajouter",
+    avant: "Avant",
+    apres: "Après",
+    alt_avant: "Photo d'origine",
+    alt_apres: "Photo traitée",
+    calcul: "Calcul de l'aperçu…",
+    detourage_en_cours: "Détourage en cours…",
+    photo_illisible: "Photo illisible",
+    chargement: (n) => `Chargement de ${n} photo(s)…`,
+    non_ajoutees: "Non ajoutée(s) : ",
+    envoi_impossible: "Envoi impossible : ",
+    apercu_impossible: "Aperçu impossible : ",
+    zip_impossible: "Zip impossible : ",
+    zip_enregistre: (nom) => `Zip enregistré : ${nom}`,
+    erreur: "Erreur : ",
+    statut: (n, enCours, pretes, aRefaire) => `${n} photo(s)`
+      + (enCours ? ` · détourage en cours (${pretes}/${n})…` : " · prêtes")
+      + (aRefaire ? ` · ${aRefaire} à refaire` : ""),
+    badge_erreur: "erreur",
+    badge_analyse: "détourage…",
+    badge_attente: "en attente",
+    a_refaire: (titres) => `À refaire : ${titres}`,
+    retake: " — à refaire",
+    retirer: "Retirer de la liste (le fichier d'origine n'est pas touché)",
+    ne_pas_detourer: "Ne pas détourer",
+    detail_en_cours: "Détourage en cours… (environ 15 s par photo)",
+    detail_ne_pas: "Ne pas détourer cette photo",
+    detail_ne_pas_aide: "étiquette, gros plan, défaut : simple recadrage",
+    aide: "Clic sur l'image ou <kbd>espace</kbd> : avant / après.<br><kbd>←</kbd> <kbd>→</kbd> : photo précédente / suivante.",
+    il: "IL",
+    ko: "Ko",
+    locale: "fr-FR",
+    methodes: {
+      "détourage": "détourée",
+      "éclaircissement": "fond éclairci",
+      "aucun": "laissée telle quelle",
+      "gros plan": "gros plan",
+      "sans détourage (demandé)": "sans détourage",
+    },
+    fonds: { blanc: "Blanc", gris_clair: "Gris clair", beige: "Beige" },
+    prereglages: { vetement_cintre: "vêtement sur cintre", a_plat: "à plat", chaussures: "chaussures" },
+  },
+  en: {
+    titre: "Resell Studio",
+    langue: "Language",
+    aucune_photo: "No photos",
+    zip: "Download all (.zip)",
+    zip_attente: "Download all (.zip) — please wait…",
+    zip_preparation: "Preparing the zip…",
+    prereglage: "Preset",
+    revenir: "reset to preset",
+    fond: "Background",
+    format: "Format",
+    luminosite: "Brightness",
+    contraste: "Contrast",
+    marge: "Margin",
+    nettete: "Sharpness",
+    ombre: "Soft shadow",
+    ombre_aide: "avoids the “floating garment” look",
+    echelle: "Same scale for all photos",
+    echelle_aide: "for a single item: front, back, details",
+    vide_titre: "Drop your photos here",
+    vide_texte: "JPEG, PNG or HEIC, several at once. They stay on your computer; the original files are never modified.",
+    choisir: "Choose photos",
+    ajouter: "Add",
+    depot: "Drop the photos to add them",
+    avant: "Before",
+    apres: "After",
+    alt_avant: "Original photo",
+    alt_apres: "Processed photo",
+    calcul: "Computing the preview…",
+    detourage_en_cours: "Cutting out…",
+    photo_illisible: "Unreadable photo",
+    chargement: (n) => `Loading ${n} photo(s)…`,
+    non_ajoutees: "Not added: ",
+    envoi_impossible: "Upload failed: ",
+    apercu_impossible: "Preview failed: ",
+    zip_impossible: "Zip failed: ",
+    zip_enregistre: (nom) => `Zip saved: ${nom}`,
+    erreur: "Error: ",
+    statut: (n, enCours, pretes, aRefaire) => `${n} photo(s)`
+      + (enCours ? ` · cutting out (${pretes}/${n})…` : " · ready")
+      + (aRefaire ? ` · ${aRefaire} to retake` : ""),
+    badge_erreur: "error",
+    badge_analyse: "cutting out…",
+    badge_attente: "waiting",
+    a_refaire: (titres) => `To retake: ${titres}`,
+    retake: " — retake",
+    retirer: "Remove from the list (the original file is not touched)",
+    ne_pas_detourer: "Don't cut out",
+    detail_en_cours: "Cutting out… (about 15 s per photo)",
+    detail_ne_pas: "Don't cut out this photo",
+    detail_ne_pas_aide: "label, close-up, flaw: simple crop",
+    aide: "Click the image or press <kbd>space</kbd>: before / after.<br><kbd>←</kbd> <kbd>→</kbd>: previous / next photo.",
+    il: "EV",
+    ko: "KB",
+    locale: "en-GB",
+    methodes: {
+      "détourage": "cut out",
+      "éclaircissement": "background brightened",
+      "aucun": "left as is",
+      "gros plan": "close-up",
+      "sans détourage (demandé)": "not cut out",
+    },
+    fonds: { blanc: "White", gris_clair: "Light grey", beige: "Beige" },
+    prereglages: { vetement_cintre: "garment on hanger", a_plat: "flat lay", chaussures: "shoes" },
+  },
+};
+const CLASSES_METHODES = { "détourage": "ok", "éclaircissement": "attention", "aucun": "attention" };
+const CURSEURS = ["luminosite", "contraste", "marge", "nettete"];
+const MEMOIRE_LANGUE = "resell-studio.langue";
+
+let langue = "fr";
+let config = null;          // préréglages, fonds, formats
+let photos = [];            // état des photos côté serveur
+let reglages = {};          // valeurs courantes des contrôles
+let selection = null;
+let vue = "apres";
+let enCalcul = false, aRefaire = false, apercuDe = null;
+
+function t(cle, ...arguments_) {
+  const texte = TEXTES[langue][cle] ?? TEXTES.fr[cle];
+  return typeof texte === "function" ? texte(...arguments_) : texte;
+}
+
+const nombre = (v, d = 2) => v.toLocaleString(t("locale"), { minimumFractionDigits: d, maximumFractionDigits: d });
+const signe = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + nombre(Math.abs(v), d);
+const AFFICHAGE = {
+  luminosite: (v) => signe(v) + " " + t("il"),
+  contraste: (v) => signe(v),
+  marge: (v) => Math.round(v * 100) + (langue === "fr" ? " %" : "%"),
+  nettete: (v) => nombre(v),
+};
+const nomPrereglage = (nom) => t("prereglages")[nom] || nom.replaceAll("_", " ");
+
+function message(texte) {
+  const m = $("message");
+  m.textContent = texte;
+  m.classList.add("visible");
+  clearTimeout(message.minuterie);
+  message.minuterie = setTimeout(() => m.classList.remove("visible"), 5000);
+}
+
+async function api(url, options) {
+  const reponse = await fetch(url, options);
+  if (!reponse.ok) {
+    let detail = reponse.statusText;
+    try { detail = (await reponse.json()).detail; } catch (_) {}
+    const erreur = new Error(detail);
+    erreur.statut = reponse.status;
+    throw erreur;
+  }
+  return reponse;
+}
+
+function parametres() {
+  const p = new URLSearchParams();
+  for (const [cle, v] of Object.entries(reglages)) p.set(cle, String(v));
+  p.set("langue", langue);
+  return p.toString();
+}
+
+// --- langue ------------------------------------------------------------------
+
+function lireLangueMemorisee() {
+  try { return localStorage.getItem(MEMOIRE_LANGUE); } catch (_) { return null; }
+}
+
+async function changerLangue(nouvelle) {
+  langue = TEXTES[nouvelle] ? nouvelle : "fr";
+  try { localStorage.setItem(MEMOIRE_LANGUE, langue); } catch (_) {}
+  appliquerLangue();
+  if (config) {
+    await rafraichir();
+    demanderApercu();  // les alertes de l'aperçu reviennent dans la nouvelle langue
+  }
+}
+
+function appliquerLangue() {
+  document.documentElement.lang = langue;
+  document.title = t("titre");
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-t-alt]").forEach((el) => (el.alt = t(el.dataset.tAlt)));
+  document.querySelectorAll("[data-t-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tAria)));
+  document.querySelectorAll(".langue button").forEach((b) => {
+    b.classList.toggle("actif", b.dataset.langue === langue);
+    b.setAttribute("aria-pressed", String(b.dataset.langue === langue));
+  });
+  if (config) {
+    for (const option of $("prereglage").options) option.textContent = nomPrereglage(option.value);
+    document.querySelectorAll("[data-nom-fond]").forEach((el) => (el.textContent = t("fonds")[el.dataset.nomFond] || el.dataset.nomFond));
+    afficherReglages();
+  }
+  if (!photos.length) $("statut").textContent = t("aucune_photo");
+  if (!$("zip").disabled || !photos.length) $("zip").textContent = t("zip");
+  montrer(vue);
+}
+
+// --- réglages --------------------------------------------------------------
+
+function construireControles() {
+  const select = $("prereglage");
+  for (const nom of Object.keys(config.prereglages)) select.add(new Option(nomPrereglage(nom), nom));
+  select.addEventListener("change", () => appliquerPrereglage(select.value));
+
+  $("fonds").innerHTML = Object.entries(config.fonds).map(([nom, couleur]) =>
+    `<label><input type="radio" name="fond" value="${nom}"><span><i class="pastille" style="background:${couleur}"></i><span data-nom-fond="${nom}">${t("fonds")[nom] || nom}</span></span></label>`
+  ).join("");
+  $("formats").innerHTML = Object.keys(config.formats).map((nom) =>
+    `<label><input type="radio" name="format" value="${nom}"><span>${nom}</span></label>`
+  ).join("");
+  document.querySelectorAll("input[name=fond], input[name=format]").forEach((radio) =>
+    radio.addEventListener("change", () => changer(radio.name, radio.value)));
+
+  for (const cle of CURSEURS) {
+    const curseur = $(cle);
+    curseur.addEventListener("input", () => { $("v-" + cle).textContent = AFFICHAGE[cle](+curseur.value); });
+    curseur.addEventListener("change", () => changer(cle, +curseur.value));
+  }
+  $("ombre").addEventListener("change", (e) => changer("ombre", e.target.checked));
+  $("echelle").addEventListener("change", (e) => changer("echelle", e.target.checked ? "serie" : "photo"));
+  $("modifie").addEventListener("click", () => appliquerPrereglage(reglages.prereglage));
+}
+
+function afficherReglages() {
+  $("prereglage").value = reglages.prereglage;
+  document.querySelectorAll("input[name=fond]").forEach((r) => (r.checked = r.value === reglages.fond));
+  document.querySelectorAll("input[name=format]").forEach((r) => (r.checked = r.value === reglages.format));
+  for (const cle of CURSEURS) {
+    $(cle).value = reglages[cle];
+    $("v-" + cle).textContent = AFFICHAGE[cle](reglages[cle]);
+  }
+  $("ombre").checked = reglages.ombre;
+  $("echelle").checked = reglages.echelle === "serie";
+  const base = config.prereglages[reglages.prereglage];
+  $("modifie").hidden = Object.keys(base).every((cle) => base[cle] === reglages[cle]);
+}
+
+function appliquerPrereglage(nom) {
+  reglages = { prereglage: nom, ...config.prereglages[nom] };
+  afficherReglages();
+  demanderApercu();
+}
+
+function changer(cle, valeur) {
+  reglages[cle] = valeur;
+  afficherReglages();
+  demanderApercu();
+}
+
+// --- photos ----------------------------------------------------------------
+
+async function deposer(fichiers) {
+  if (!fichiers.length) return;
+  const donnees = new FormData();
+  for (const f of fichiers) donnees.append("fichiers", f);
+  $("statut").textContent = t("chargement", fichiers.length);
+  try {
+    const resultat = await (await api(`/api/photos?langue=${langue}`, { method: "POST", body: donnees })).json();
+    if (resultat.refusees.length) {
+      message(t("non_ajoutees") + resultat.refusees.map((r) => `${r.nom} (${r.erreur})`).join(" ; "));
+    }
+    await rafraichir();
+    if (!selection && resultat.ajoutees.length) choisir(resultat.ajoutees[0]);
+  } catch (e) {
+    message(t("envoi_impossible") + e.message);
+  }
+}
+
+async function rafraichir() {
+  const etat = await (await api(`/api/etat?langue=${langue}`)).json();
+  const avant = photos.find((p) => p.id === selection);
+  photos = etat.photos;
+  dessinerBandeau();
+  const enCours = etat.en_cours;
+  const pretes = photos.filter((p) => p.etat === "prete").length;
+  const aRefaire = photos.filter((p) => p.defauts.length).length;
+  $("statut").textContent = photos.length ? t("statut", photos.length, enCours, pretes, aRefaire) : t("aucune_photo");
+  $("zip").disabled = !pretes || enCours > 0;
+  $("zip").textContent = enCours ? t("zip_attente") : t("zip");
+
+  if (selection && !photos.some((p) => p.id === selection)) choisir(photos[0]?.id ?? null);
+  const apres = photos.find((p) => p.id === selection);
+  if (apres && apres.etat === "prete" && (!avant || avant.etat !== "prete")) demanderApercu();
+  if (apres) dessinerDetails(apres);
+  clearTimeout(rafraichir.minuterie);
+  if (enCours) rafraichir.minuterie = setTimeout(rafraichir, 1500);
+}
+
+function badge(p) {
+  if (p.etat === "erreur") return `<span class="badge erreur">${t("badge_erreur")}</span>`;
+  if (p.etat !== "prete") return `<span class="badge">${p.etat === "analyse" ? t("badge_analyse") : t("badge_attente")}</span>`;
+  const texte = t("methodes")[p.methode] || p.methode;
+  const classe = CLASSES_METHODES[p.methode] || "";
+  return `<span class="badge ${p.alertes.length && classe === "ok" ? "attention" : classe}">${texte}${p.alertes.length ? " ⚠" : ""}</span>`;
+}
+
+function echapper(texte) {
+  return String(texte).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function dessinerBandeau() {
+  const bandeau = $("bandeau");
+  bandeau.querySelectorAll(".vignette").forEach((v) => v.remove());
+  const ajouter = $("ajouter");
+  for (const p of photos) {
+    const carte = document.createElement("div");
+    carte.className = "vignette" + (p.id === selection ? " choisie" : "");
+    carte.dataset.id = p.id;
+    const titres = p.defauts.map((d) => d.titre.toLowerCase()).join(", ");
+    carte.innerHTML = `
+      <div class="image"><img src="/api/photos/${p.id}/vignette.jpg" alt="">${p.defauts.length
+        ? `<span class="refaire" title="${echapper(t("a_refaire", titres))}">!</span>` : ""}</div>
+      ${badge(p)}
+      <button class="retirer" title="${echapper(t("retirer"))}">×</button>
+      <div class="nom" title="${echapper(p.nom)}">${echapper(p.nom)}</div>
+      <label class="case"><input type="checkbox" ${p.ne_pas_detourer ? "checked" : ""}> ${t("ne_pas_detourer")}</label>`;
+    carte.addEventListener("click", (e) => { if (!e.target.closest("label, .retirer")) choisir(p.id); });
+    carte.querySelector("input").addEventListener("change", (e) => basculerDetourage(p.id, e.target.checked));
+    carte.querySelector(".retirer").addEventListener("click", () => retirer(p.id));
+    bandeau.insertBefore(carte, ajouter);
+  }
+  $("vide").hidden = photos.length > 0;
+}
+
+function dessinerDetails(p, infos) {
+  const d = $("details");
+  d.hidden = false;
+  const alertes = infos ? infos.alertes : p.alertes;
+  let html = `<h2>${echapper(p.nom)}</h2>`;
+  for (const defaut of p.defauts || []) {
+    const phrase = defaut.message.charAt(0).toUpperCase() + defaut.message.slice(1);
+    html += `<div class="defaut"><strong>${echapper(defaut.titre)}${t("retake")}</strong><p>${echapper(phrase)}</p></div>`;
+  }
+  if (p.etat === "prete") {
+    html += `<span class="methode">${badge({ ...p, alertes })}</span>`;
+    if (infos) html += `<div class="valeur">${Math.round(infos.poids / 1000)} ${t("ko")}</div>`;
+    if (alertes.length) html += `<ul>${alertes.map((a) => `<li>${echapper(a)}</li>`).join("")}</ul>`;
+  } else if (p.etat === "erreur") {
+    html += `<p style="color:var(--erreur)">${echapper(p.erreur || t("badge_erreur"))}</p>`;
+  } else {
+    html += `<p>${t("detail_en_cours")}</p>`;
+  }
+  html += `<label class="case"><input type="checkbox" id="detail-detourage" ${p.ne_pas_detourer ? "checked" : ""}>
+      <span>${t("detail_ne_pas")}<small>${t("detail_ne_pas_aide")}</small></span></label>
+    <p class="aide">${t("aide")}</p>`;
+  d.innerHTML = html;
+  $("detail-detourage").addEventListener("change", (e) => basculerDetourage(p.id, e.target.checked));
+}
+
+async function basculerDetourage(id, valeur) {
+  await api(`/api/photos/${id}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ne_pas_detourer: valeur }),
+  });
+  const p = photos.find((x) => x.id === id);
+  if (p) p.ne_pas_detourer = valeur;
+  dessinerBandeau();
+  if (id === selection) demanderApercu();
+  else await rafraichir();
+}
+
+async function retirer(id) {
+  await api(`/api/photos/${id}`, { method: "DELETE" });
+  if (id === selection) selection = null;
+  await rafraichir();
+  if (!selection && photos.length) choisir(photos[0].id);
+  if (!photos.length) videScene();
+}
+
+function videScene() {
+  ["img-avant", "img-apres"].forEach((i) => { $(i).removeAttribute("src"); $(i).classList.remove("visible"); });
+  $("bascule").hidden = $("etiquette").hidden = $("details").hidden = true;
+  $("calcul").classList.remove("visible");
+}
+
+function choisir(id) {
+  selection = id;
+  if (!id) { videScene(); return; }
+  document.querySelectorAll(".vignette").forEach((v) => v.classList.toggle("choisie", v.dataset.id === id));
+  $("img-avant").src = `/api/photos/${id}/avant.jpg`;
+  $("img-apres").removeAttribute("src");
+  $("bascule").hidden = $("etiquette").hidden = false;
+  const p = photos.find((x) => x.id === id);
+  if (p) dessinerDetails(p);
+  montrer(vue);
+  demanderApercu();
+  document.querySelector(".vignette.choisie")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+// --- aperçu ----------------------------------------------------------------
+
+function montrer(quelle) {
+  vue = quelle;
+  const apresPret = !!$("img-apres").getAttribute("src");
+  const afficheApres = vue === "apres" && apresPret;
+  $("img-apres").classList.toggle("visible", afficheApres);
+  $("img-avant").classList.toggle("visible", !afficheApres);
+  $("etiquette").textContent = t(afficheApres ? "apres" : "avant").toLocaleUpperCase(langue);
+  document.querySelectorAll("#bascule button").forEach((b) => b.classList.toggle("actif", b.dataset.vue === vue));
+}
+
+// Un seul calcul à la fois : si les réglages changent pendant le calcul, on refait
+// une fois à la fin avec les dernières valeurs (les curseurs ne saturent pas l'ordinateur).
+async function demanderApercu() {
+  if (!selection) { $("calcul").classList.remove("visible"); return; }
+  if (enCalcul) { aRefaire = true; return; }
+  const id = selection;
+  const p = photos.find((x) => x.id === id);
+  if (!p || p.etat !== "prete") {
+    // L'aperçu arrivera tout seul : rafraichir() relance la demande quand la photo est prête.
+    $("calcul").textContent = p?.etat === "erreur" ? t("photo_illisible") : t("detourage_en_cours");
+    $("calcul").classList.toggle("visible", !!p);
+    return;
+  }
+  enCalcul = true;
+  $("calcul").textContent = t("calcul");
+  $("calcul").classList.add("visible");
+  try {
+    const reponse = await api(`/api/photos/${id}/apres.jpg?${parametres()}`);
+    const infos = JSON.parse(reponse.headers.get("X-Infos") || "{}");
+    const url = URL.createObjectURL(await reponse.blob());
+    if (id === selection) {
+      const img = $("img-apres");
+      if (apercuDe) URL.revokeObjectURL(apercuDe);
+      apercuDe = url;
+      await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = url; });
+      montrer(vue);
+      const q = photos.find((x) => x.id === id);
+      if (q) {
+        q.methode = infos.methode;
+        q.alertes = infos.alertes;
+        dessinerDetails(q, infos);
+        const carte = document.querySelector(`.vignette[data-id="${id}"] .badge`);
+        if (carte) carte.outerHTML = badge(q);
+      }
+    }
+  } catch (e) {
+    if (e.statut !== 409) message(t("apercu_impossible") + e.message);
+  } finally {
+    enCalcul = false;
+    if (!aRefaire) $("calcul").classList.remove("visible");
+    if (aRefaire) { aRefaire = false; demanderApercu(); }
+  }
+}
+
+// --- zip ---------------------------------------------------------------------
+
+async function telechargerZip() {
+  const bouton = $("zip");
+  bouton.disabled = true;
+  bouton.textContent = t("zip_preparation");
+  try {
+    // Dans la fenêtre de l'application : vraie boîte « Enregistrer sous… » du système.
+    const fenetre = window.pywebview?.api;
+    if (fenetre?.enregistrer_zip) {
+      const resultat = await fenetre.enregistrer_zip(Object.fromEntries(new URLSearchParams(parametres())));
+      if (resultat?.erreur) message(t("zip_impossible") + resultat.erreur);
+      else if (resultat?.chemin) message(t("zip_enregistre", resultat.chemin.split("/").pop()));
+      return;
+    }
+    const blob = await (await api("/api/zip?" + parametres())).blob();
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(blob);
+    lien.download = "resell-studio-photos.zip";
+    lien.click();
+    setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+  } catch (e) {
+    message(t("zip_impossible") + e.message);
+  } finally {
+    await rafraichir();
+  }
+}
+
+// --- évènements ---------------------------------------------------------------
+
+function installer() {
+  $("choisir").addEventListener("click", () => $("fichiers").click());
+  $("ajouter").addEventListener("click", () => $("fichiers").click());
+  $("fichiers").addEventListener("change", (e) => { deposer([...e.target.files]); e.target.value = ""; });
+  $("zip").addEventListener("click", telechargerZip);
+  $("img-avant").addEventListener("click", () => montrer(vue === "avant" ? "apres" : "avant"));
+  $("img-apres").addEventListener("click", () => montrer(vue === "avant" ? "apres" : "avant"));
+  document.querySelectorAll("#bascule button").forEach((b) => b.addEventListener("click", () => montrer(b.dataset.vue)));
+  document.querySelectorAll(".langue button").forEach((b) => b.addEventListener("click", () => changerLangue(b.dataset.langue)));
+
+  let profondeur = 0;
+  const contientFichiers = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  window.addEventListener("dragenter", (e) => { if (contientFichiers(e)) { profondeur++; $("depot").classList.add("visible"); } });
+  window.addEventListener("dragleave", () => { if (--profondeur <= 0) { profondeur = 0; $("depot").classList.remove("visible"); } });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    profondeur = 0;
+    $("depot").classList.remove("visible");
+    deposer([...e.dataTransfer.files]);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, select, textarea, button")) return;  // le clavier sert au contrôle
+    if (!selection) return;
+    if (e.code === "Space") { e.preventDefault(); montrer(vue === "avant" ? "apres" : "avant"); }
+    const i = photos.findIndex((p) => p.id === selection);
+    if (e.key === "ArrowRight" && i < photos.length - 1) choisir(photos[i + 1].id);
+    if (e.key === "ArrowLeft" && i > 0) choisir(photos[i - 1].id);
+  });
+}
+
+(async function demarrer() {
+  langue = TEXTES[lireLangueMemorisee()] ? lireLangueMemorisee() : "fr";
+  appliquerLangue();
+  try {
+    const etat = await (await api(`/api/etat?langue=${langue}`)).json();
+    // Langue choisie dans config.yaml, sauf si on l'a déjà changée dans l'interface.
+    if (!lireLangueMemorisee() && TEXTES[etat.langue]) langue = etat.langue;
+    config = etat;
+    construireControles();
+    installer();
+    reglages = { prereglage: etat.prereglage, ...etat.prereglages[etat.prereglage] };
+    appliquerLangue();
+    await rafraichir();
+    if (photos.length) choisir(photos[0].id);
+  } catch (e) {
+    $("statut").textContent = t("erreur") + e.message;
+  }
+})();
+</script>
+</body>
+</html>
