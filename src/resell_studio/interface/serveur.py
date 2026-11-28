@@ -105,7 +105,8 @@ def creer_app(atelier: Atelier) -> FastAPI:
         try:
             prereglages = atelier.prereglages()
         except ErreurConfig as erreur:
-            raise HTTPException(500, f"config.yaml : {traduire(message_de(erreur), _langue(requete))}") from None
+            texte = Texte("erreur_reglages", chemin=atelier.config_chemin, erreur=message_de(erreur))
+            raise HTTPException(500, traduire(texte, _langue(requete))) from None
         return {
             "prereglages": prereglages,
             "prereglage": atelier.prereglage_defaut(),
@@ -115,6 +116,11 @@ def creer_app(atelier: Atelier) -> FastAPI:
             "langue": atelier.config.get("langue", "fr"),
             "en_cours": atelier.en_cours(),
         }
+
+    @app.get("/api/reglages")
+    def reglages():
+        """Chemin du config.yaml, affiché par la page dans un navigateur (la fenêtre l'ouvre)."""
+        return {"chemin": str(atelier.config_chemin)}
 
     @app.post("/api/photos")
     def deposer(requete: Request, fichiers: list[UploadFile] = File(...)):
@@ -191,7 +197,11 @@ def port_libre(depart: int = 7860) -> int:
 def main() -> None:
     import uvicorn
 
-    atelier = Atelier(trouver_config())
+    chemin = trouver_config()
+    try:
+        atelier = Atelier(chemin)
+    except ErreurConfig as erreur:
+        raise SystemExit(traduire(Texte("erreur_reglages", chemin=chemin, erreur=message_de(erreur)), "fr")) from None
     port = port_libre()
     adresse = f"http://127.0.0.1:{port}"
     print(f"Interface : {adresse}\nPour arrêter : fermer cette fenêtre (ou Ctrl+C).", flush=True)

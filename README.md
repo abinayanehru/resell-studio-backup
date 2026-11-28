@@ -102,8 +102,21 @@ photos. `--help` lists every option.
 
 ## Settings
 
-Everything lives in [`config.yaml`](config.yaml), a commented text file (open it with any text
-editor; in TextEdit, use *Format → Make Plain Text* first). The setting names are in French:
+Everything lives in `config.yaml`, a commented text file kept **outside the project folder**, so
+replacing the folder or running `git pull` never touches it:
+
+| System | Location |
+|---|---|
+| macOS | `~/Library/Application Support/Resell Studio/config.yaml` |
+| Linux | `~/.config/resell-studio/config.yaml` (or `$XDG_CONFIG_HOME/resell-studio/`) |
+| Windows | `%APPDATA%\Resell Studio\config.yaml` |
+
+It is created the first time the tool runs, from [the template](src/resell_studio/config_modele.yaml)
+(or from your old `config.yaml` if one is still in the project folder, from version 1.0.0). To open
+it, click **Edit settings…** at the bottom of the left column: in the app it opens in your text
+editor, in the browser the page shows its location. Changes apply the next time you open the app
+(or reload the page in the browser). Delete the file to go back to the original settings. On the
+command line, `--config other.yaml` uses another file. The setting names are in French:
 
 | Setting | Values | Effect |
 |---|---|---|
@@ -194,7 +207,8 @@ A close-up of a plain fabric with no sharp edge at all can't be judged for blur.
 ```
 src/resell_studio/
 ├── commande.py        command line (resell-studio / python -m resell_studio)
-├── config.py          reads and validates config.yaml
+├── config.py          finds, creates and validates config.yaml
+├── config_modele.yaml template copied as the user's config.yaml on first run
 ├── reglages.py        every tunable value, with its reasoning
 ├── textes.py          all user-facing messages, in French and English
 ├── traitement/        light, cut-out, framing, quality check, batch processing

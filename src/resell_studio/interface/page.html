@@ -68,6 +68,9 @@
   .case { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
   .case input { accent-color: var(--accent); margin: 2px 0 0; }
   .case small { display: block; color: var(--doux); }
+  .reglages { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--doux); }
+  .reglages button { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .reglages code { display: block; margin-top: 4px; font: 12px ui-monospace, Menlo, monospace; word-break: break-all; user-select: all; color: var(--texte); }
   #modifie { font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; }
 
   main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
@@ -228,6 +231,10 @@
       <span><span data-t="ombre"></span><small data-t="ombre_aide"></small></span></label>
     <label class="case"><input type="checkbox" id="echelle">
       <span><span data-t="echelle"></span><small data-t="echelle_aide"></small></span></label>
+    <div class="reglages">
+      <button id="ouvrir-reglages" data-t="modifier_reglages"></button>
+      <div id="chemin-reglages" hidden><span data-t="reglages_navigateur"></span><code></code></div>
+    </div>
   </aside>
 
   <main>
@@ -302,6 +309,9 @@ const TEXTES = {
     apercu_impossible: "Aperçu impossible : ",
     zip_impossible: "Zip impossible : ",
     zip_enregistre: (nom) => `Zip enregistré : ${nom}`,
+    modifier_reglages: "Modifier les réglages…",
+    reglages_ouverts: "config.yaml est ouvert : enregistre-le, puis rouvre Resell Studio pour voir les changements.",
+    reglages_navigateur: "Ouvre ce fichier avec un éditeur de texte, enregistre-le, puis recharge la page :",
     erreur: "Erreur : ",
     statut: (n, enCours, pretes, aRefaire) => `${n} photo(s)`
       + (enCours ? ` · détourage en cours (${pretes}/${n})…` : " · prêtes")
@@ -367,6 +377,9 @@ const TEXTES = {
     apercu_impossible: "Preview failed: ",
     zip_impossible: "Zip failed: ",
     zip_enregistre: (nom) => `Zip saved: ${nom}`,
+    modifier_reglages: "Edit settings…",
+    reglages_ouverts: "config.yaml is open: save it, then reopen Resell Studio to see the changes.",
+    reglages_navigateur: "Open this file in a text editor, save it, then reload the page:",
     erreur: "Error: ",
     statut: (n, enCours, pretes, aRefaire) => `${n} photo(s)`
       + (enCours ? ` · cutting out (${pretes}/${n})…` : " · ready")
@@ -769,6 +782,25 @@ async function telechargerZip() {
   }
 }
 
+// --- config.yaml -------------------------------------------------------------
+
+async function ouvrirReglages() {
+  try {
+    // Dans la fenêtre de l'application : config.yaml s'ouvre dans l'éditeur de texte du système.
+    const fenetre = window.pywebview?.api;
+    if (fenetre?.ouvrir_reglages) {
+      await fenetre.ouvrir_reglages();
+      message(t("reglages_ouverts"));
+      return;
+    }
+    const { chemin } = await (await api("/api/reglages")).json();
+    document.querySelector("#chemin-reglages code").textContent = chemin;
+    $("chemin-reglages").hidden = false;
+  } catch (e) {
+    message(t("erreur") + e.message);
+  }
+}
+
 // --- évènements ---------------------------------------------------------------
 
 function installer() {
@@ -806,6 +838,8 @@ function installer() {
 (async function demarrer() {
   langue = TEXTES[lireLangueMemorisee()] ? lireLangueMemorisee() : "fr";
   appliquerLangue();
+  // Disponible même si config.yaml est invalide : c'est là qu'on le corrige.
+  $("ouvrir-reglages").addEventListener("click", ouvrirReglages);
   try {
     const etat = await (await api(`/api/etat?langue=${langue}`)).json();
     // Langue choisie dans config.yaml, sauf si on l'a déjà changée dans l'interface.

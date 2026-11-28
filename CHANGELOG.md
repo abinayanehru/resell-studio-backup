@@ -6,6 +6,17 @@ changes something in an incompatible way (for example the format of `config.yaml
 
 ## Unreleased
 
+- **Settings outside the project folder**: `config.yaml` now lives in
+  `~/Library/Application Support/Resell Studio/` (macOS), `%APPDATA%\Resell Studio\` (Windows) or
+  `~/.config/resell-studio/` (Linux), so replacing the folder or running `git pull` keeps it. It is
+  created on first run from your old `config.yaml` if there is one in the project folder, otherwise
+  from the template. If you edited `config.yaml` in version 1.0.0, `git pull` will refuse to
+  update: move the file out of the project folder, run `git pull`, then put it back; it will be
+  picked up on the next launch. A `config.yaml` in the current folder is no longer read
+  (use `--config`).
+- **Edit settings…** link in the interface: opens `config.yaml` in the text editor (app) or shows
+  where it is (browser). Settings errors now say which file to fix, and the app's opening screen
+  offers to open it.
 - **Linux and Windows**: the test suite now runs on macOS, Linux and Windows for every change.
   The README explains how to install and use the command line and the browser interface there.
 

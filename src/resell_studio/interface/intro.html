@@ -96,6 +96,11 @@
   .attente i:nth-child(3) { animation-delay: 0.3s; }
   body.patiente .attente { opacity: 1; }
   .erreur { margin-top: 26px; max-width: 560px; font-size: 14px; color: #fecaca; line-height: 1.5; }
+  .reglages {
+    margin-top: 16px; padding: 8px 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+    background: none; color: #fff; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .reglages:hover { border-color: #fff; }
 
   /* Sortie : un disque clair s'ouvre depuis le centre, de la couleur de l'interface. */
   .voile { position: fixed; inset: 0; background: var(--clair); clip-path: circle(0% at 50% 47%); }
@@ -136,6 +141,7 @@
     </div>
     <div class="attente" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="erreur" id="erreur" hidden></div>
+    <button class="reglages" id="reglages" hidden>{{OUVRIR_REGLAGES}}</button>
   </div>
 </div>
 <div class="signature">{{PAR}} <b>Roffa</b></div>
@@ -156,12 +162,15 @@ const debut = performance.now();
 let cible = null, passee = false, partie = false;
 
 function serveurPret(url) { cible = url; essayer(); }
-function echec(texte) {
+function echec(texte, reglages) {
   const e = document.getElementById("erreur");
   e.textContent = texte;
   e.hidden = false;
+  // Réglages invalides : config.yaml s'ouvre dans l'éditeur de texte, à corriger avant de relancer.
+  document.getElementById("reglages").hidden = !reglages;
   document.body.classList.remove("patiente");
 }
+document.getElementById("reglages").addEventListener("click", () => window.pywebview?.api?.ouvrir_reglages());
 function essayer() {
   if (!cible || partie) return;
   const reste = passee ? 0 : DUREE - (performance.now() - debut);

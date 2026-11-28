@@ -6,7 +6,8 @@ Usage : python -m resell_studio photos_brutes/ --sortie pretes/ [--prereglage ch
 
 Chaque sous-dossier est une série (un article) ; les photos sortent sous le nom
 d'origine suivi de -vinted (le suffixe se règle dans config.yaml). Les photos d'origine ne sont jamais modifiées. Les messages
-sont en français, ou en anglais (`langue: en` dans config.yaml, ou --langue en).
+sont en français, ou en anglais (`langue: en` dans config.yaml, ou --langue en). Sans --config, le
+config.yaml lu est celui de l'utilisateur, hors du dossier du projet (config.dossier_reglages).
 """
 
 import argparse
@@ -14,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from .config import ErreurConfig, langue_de, lire_config, reglages_depuis, suffixe_de, trouver_config
+from .config import ErreurConfig, dossier_reglages, langue_de, lire_config, reglages_depuis, suffixe_de, trouver_config
 from .traitement.detourage import Detoureur
 from .traitement.fichiers import exporter
 from .traitement.lot import PLANCHE, lignes_planche, resume, traiter_lot
@@ -86,7 +87,7 @@ def main(argv: list[str] | None = None, detoureur=None) -> int:
     parser.add_argument(
         *option("--prereglage", "--preset"), dest="prereglage", metavar="NAME" if en_anglais else "NOM", help=t("aide_prereglage"),
     )
-    parser.add_argument("--config", type=Path, metavar="FILE" if en_anglais else "FICHIER", help=t("aide_config"))
+    parser.add_argument("--config", type=Path, metavar="FILE" if en_anglais else "FICHIER", help=t("aide_config", chemin=dossier_reglages() / "config.yaml"))
     parser.add_argument(
         *option("--ne-pas-detourer", "--no-cutout"), dest="ne_pas_detourer", nargs="+", action="extend", default=[],
         metavar="PATTERN" if en_anglais else "MOTIF", help=t("aide_ne_pas_detourer"),
@@ -95,12 +96,13 @@ def main(argv: list[str] | None = None, detoureur=None) -> int:
     parser.add_argument(*option("--langue", "--language"), dest="langue", choices=LANGUES, help=t("aide_langue"))
     args = parser.parse_args(argv)
 
+    chemin_config = args.config
     try:
         chemin_config = trouver_config(args.config)
         config = lire_config(chemin_config)
         nom, reglages = reglages_depuis(config, args.prereglage)
     except ErreurConfig as erreur:
-        print(t("erreur_reglages", erreur=traduire(message_de(erreur), langue)), file=sys.stderr)
+        print(t("erreur_reglages", chemin=chemin_config, erreur=traduire(message_de(erreur), langue)), file=sys.stderr)
         return 2
     if not args.entree.is_dir():
         print(t("dossier_introuvable", dossier=args.entree), file=sys.stderr)

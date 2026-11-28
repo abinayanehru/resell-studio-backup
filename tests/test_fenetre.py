@@ -80,6 +80,15 @@ def test_zip_annule_ou_refuse(atelier, tmp_path):
     assert pont.enregistrer_zip({"langue": "en"}) == {"erreur": "some photos are still being cut out"}
 
 
+def test_reglages_ouverts_dans_l_editeur(monkeypatch, tmp_path):
+    ouverts = []
+    monkeypatch.setattr(fenetre, "ouvrir_dans_editeur", ouverts.append)
+    # Avant le démarrage du serveur (écran d'ouverture, réglages invalides) comme après.
+    assert fenetre.Pont(chemin_config=tmp_path / "config.yaml").ouvrir_reglages() == {"chemin": str(tmp_path / "config.yaml")}
+    fenetre.Pont(Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())).ouvrir_reglages()
+    assert ouverts == [tmp_path / "config.yaml", CONFIG_PAR_DEFAUT]
+
+
 def test_confirmation_a_la_fermeture_seulement_avec_des_photos():
     atelier = Atelier(CONFIG_PAR_DEFAUT, SeuilDetoureur())
     nombres = []

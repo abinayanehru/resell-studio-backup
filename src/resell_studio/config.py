@@ -1,7 +1,14 @@
-"""Lecture de config.yaml : réglages communs et préréglages nommés (vetement_cintre, a_plat…)."""
+"""Lecture de config.yaml : réglages communs et préréglages nommés (vetement_cintre, a_plat…).
+
+Le config.yaml de l'utilisateur est rangé hors du dossier du projet (dossier_reglages) :
+remplacer ce dossier ou faire git pull ne le touche pas.
+"""
 
 import dataclasses
+import os
 import re
+import shutil
+import sys
 from pathlib import Path
 
 import yaml
@@ -9,8 +16,10 @@ import yaml
 from .reglages import FONDS, FORMATS, MODELES, SUFFIXE, Reglages
 from .textes import LANGUES, Texte
 
-# Fichier livré avec l'outil, utilisé si aucun config.yaml n'est dans le dossier courant.
-CONFIG_PAR_DEFAUT = Path(__file__).resolve().parents[2] / "config.yaml"
+# Modèle livré avec l'outil, copié au premier lancement.
+CONFIG_PAR_DEFAUT = Path(__file__).with_name("config_modele.yaml")
+# Emplacement des versions 1.0.x (racine du projet) : repris au premier lancement s'il existe.
+ANCIENNE_CONFIG = Path(__file__).resolve().parents[2] / "config.yaml"
 
 
 class ErreurConfig(Exception):
@@ -61,13 +70,38 @@ CLES = {
 }
 
 
+def dossier_reglages() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Resell Studio"
+    if sys.platform == "win32":
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "Resell Studio"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "resell-studio"
+
+
+def config_personnelle() -> Path:
+    """config.yaml de l'utilisateur, créé s'il n'existe pas : copie de l'ancien config.yaml du
+    dossier du projet (versions 1.0.x), sinon du modèle."""
+    chemin = dossier_reglages() / "config.yaml"
+    if chemin.is_file():
+        return chemin
+    source = ANCIENNE_CONFIG if ANCIENNE_CONFIG.is_file() else CONFIG_PAR_DEFAUT
+    try:
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        provisoire = chemin.with_suffix(".yaml.tmp")
+        shutil.copyfile(source, provisoire)
+        provisoire.replace(chemin)  # jamais de fichier à moitié copié
+    except OSError:
+        return source  # dossier personnel impossible à créer : on lit la source sans la copier
+    return chemin
+
+
 def trouver_config(chemin: Path | None = None) -> Path:
+    """Fichier donné par --config, sinon le config.yaml personnel."""
     if chemin is not None:
         if not chemin.is_file():
             raise ErreurConfig(Texte("config_introuvable", chemin=chemin))
         return chemin
-    local = Path("config.yaml")
-    return local if local.is_file() else CONFIG_PAR_DEFAUT
+    return config_personnelle()
 
 
 def lire_config(chemin: Path) -> dict:
