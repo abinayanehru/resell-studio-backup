@@ -1,5 +1,7 @@
 # Resell Studio
 
+[![Tests](https://github.com/itsroffa/resell-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/itsroffa/resell-studio/actions/workflows/tests.yml)
+
 **Turn phone photos of clothes into clean, consistent listing photos — entirely on your own computer.**
 
 Plain background, corrected light, identical framing from one photo to the next, and a warning
