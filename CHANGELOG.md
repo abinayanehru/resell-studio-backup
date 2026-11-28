@@ -5,6 +5,7 @@ All notable changes to Resell Studio are listed here, newest first. Version numb
 changes something in an incompatible way (for example the format of `config.yaml`).
 
 ## Unreleased
+- **Windows ZIP filename display**: fixed the saved confirmation message to display only the ZIP filename on Windows, rather than the full file path.
 
 ## 1.1.1 — 2026-11-29
 
