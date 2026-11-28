@@ -13,6 +13,7 @@ from PIL import Image
 from resell_studio.traitement.lumiere import lineaire_vers_srgb, srgb_vers_lineaire
 
 LOCALES = {"127.0.0.1", "::1", "localhost"}
+UNIX = getattr(socket, "AF_UNIX", None)  # absent sous Windows
 
 
 class AccesReseau(AssertionError):
@@ -24,7 +25,7 @@ def sans_reseau(monkeypatch):
     connecter, connecter_ex, resoudre = socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo
 
     def verifier(sock, adresse):
-        if sock.family != socket.AF_UNIX and adresse[0] not in LOCALES:
+        if sock.family != UNIX and adresse[0] not in LOCALES:
             raise AccesReseau(f"connexion réseau interdite vers {adresse}")
 
     def connect(self, adresse):

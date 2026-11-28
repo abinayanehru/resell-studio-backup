@@ -22,9 +22,18 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests (macOS)
-    runs-on: macos-latest
+    name: Tests (${{ matrix.os }})
+    # Les trois systèmes vont jusqu'au bout même si l'un échoue : on voit tout d'un coup.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    # Même interpréteur de commandes partout (bash existe aussi sur les machines Windows).
+    defaults:
+      run:
+        shell: bash
     steps:
       # Actions épinglées par empreinte de commit (et non par tag, qui peut être déplacé) :
       # le code exécuté ici ne peut pas changer sans modifier ce fichier.
