@@ -277,6 +277,47 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
    `photos_test/` existe : non-régression sur les vraies photos.
 7. **Contrôle qualité** : flou, trop sombre, vêtement coupé, dominante / éclairage mélangé,
    avec badge et conseil pour refaire la photo.
+8. **Ouverture au public** : nom neutre (resell-studio), un seul paquet, outils de mise au
+   point, README anglais, licence MIT.
+9. **Application Mac** : fenêtre intégrée (pywebview) au lieu du navigateur + Terminal.
+10. **Ouverture animée** : animation de lancement (nom, accroche, signature) qui masque le
+    démarrage du serveur ; interface qui entre en douceur.
+11. **Revue et publication de la 1.0.0** (28 novembre 2026) : revue de code et de sécurité,
+    serveur limité à 127.0.0.1 (nom d'hôte et origine vérifiés), lanceur en `python -P`, test
+    « 100 % local » (réseau coupé pendant toute la suite), CHANGELOG, SECURITY, modèles
+    d'issue et de pull request. Publiée sur https://github.com/itsroffa/resell-studio.
+
+## Après la 1.0.0 : pistes écartées et suites prévues
+
+**Écarté, ne pas reproposer sans élément nouveau :**
+
+- **Décoder chaque photo une seule fois** (`pipeline.photos_corrigees` la lit deux fois) : le
+  2e décodage est déjà caché derrière le calcul du modèle, et garder les photos entre les deux
+  passages coûte ≈ 9 Mo chacune (450 Mo pour 50 photos). Mesurer sur une version réduite
+  changerait la correction de lumière.
+- **Ne pas refaire `detourer()` dans `atelier._analyser`** : ≈ 0,7 s sur ≈ 15 s par photo, et
+  le contrôle doit voir le vrai masque même quand la photo est marquée « ne pas détourer ».
+- **Exporter le zip en parallèle** : ≈ 1 Go de mémoire en plus, risqué sur un Mac 8 Go.
+- **Empaqueter une vraie `.app`** (py2app, PyInstaller) : plusieurs centaines de Mo et une
+  signature Apple payante, pour remplacer l'icône de Python dans le dialogue de fermeture.
+  À reprendre seulement si l'outil vise des gens qui ne connaissent pas Python.
+- **Supprimer le mode navigateur** (`python -m resell_studio.interface.serveur`) : il sert de
+  secours sur Linux et Windows et pour le développement.
+
+**Prévu, dans l'ordre :**
+
+1. Tests sur GitHub Actions, macOS d'abord (ni modèle ni réseau nécessaires).
+2. Même chose sur Linux et Windows ; corriger le README pour eux (`.venv\Scripts\pip` sous
+   Windows) et les déclarer dans `pyproject.toml` si les tests passent.
+3. Ranger les réglages personnels hors du dossier du projet (`~/Library/Application
+   Support/`) : aujourd'hui, remplacer le dossier perd `config.yaml`, et `git pull` entre en
+   conflit s'il a été modifié.
+4. Numéro de version à un seul endroit (aujourd'hui `pyproject.toml` et `__init__.py`).
+5. Installeur Windows, si des utilisateurs le demandent.
+
+**Publication :** le tag `v1.0.0` est public, donc figé. Une correction devient une `1.0.1` :
+numéro dans `pyproject.toml` et `__init__.py`, section dans `CHANGELOG.md`, tag, push,
+`gh release create`.
 
 ## Conventions
 
@@ -286,8 +327,3 @@ Chaque étape a été validée par l'utilisateur avant de passer à la suivante.
   testable isolément.
 - Paramètres réglables regroupés dans `reglages.py` (valeurs par défaut) ; ceux que l'utilisateur
   règle au quotidien sont exposés dans `config.yaml` (table `CLES` de `config.py`).
-8. **Ouverture au public** : nom neutre (resell-studio), un seul paquet, outils de mise au
-   point, README anglais, licence MIT.
-9. **Application Mac** : fenêtre intégrée (pywebview) au lieu du navigateur + Terminal.
-10. **Ouverture animée** : animation de lancement (nom, accroche, signature) qui masque le
-    démarrage du serveur ; interface qui entre en douceur.
