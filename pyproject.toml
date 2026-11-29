@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resell-studio"
+version = "1.1.1"
+description = "Turn phone photos of clothes into clean, consistent listing photos for second-hand marketplaces (Vinted, eBay…), processed entirely on your computer."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "Roffa" }]
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+keywords = ["vinted", "second-hand", "resale", "clothing", "product-photography", "background-removal", "rembg", "photo-editing"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Multimedia :: Graphics",
+    "Natural Language :: French",
+    "Natural Language :: English",
+]
+dependencies = [
+    # Images : lecture, écriture, HEIC d'iPhone, calculs sur les pixels
+    "Pillow>=10.4",
+    "pillow-heif>=0.18",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.10",
+    # Détourage local (modèles téléchargés une fois, puis exécutés sur la machine)
+    "rembg[cpu]>=2.0.57",
+    # Dépendances indirectes de rembg : les versions récentes n'ont pas de paquet
+    # précompilé pour les Mac Intel et échouent à la compilation.
+    "llvmlite<=0.45.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "numba<=0.62.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    # Réglages, barre de progression
+    "PyYAML>=6.0",
+    "tqdm>=4.66",
+    # Interface locale (version testée : paramètre telemetry= pour couper OpenTelemetry)
+    "fastapi>=0.165",
+    "uvicorn>=0.29",
+    "python-multipart>=0.0.9",
+    # Fenêtre de l'application (WebKit natif sur Mac)
+    "pywebview>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/itsroffa/resell-studio"
+Issues = "https://github.com/itsroffa/resell-studio/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+resell-studio = "resell_studio.commande:principal"
+resell-studio-app = "resell_studio.interface.fenetre:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"resell_studio" = ["config_modele.yaml"]
+"resell_studio.interface" = ["page.html", "intro.html", "icone.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]

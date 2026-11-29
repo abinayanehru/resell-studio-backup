@@ -1,0 +1,54 @@
+# Lance toute la suite de tests à chaque push sur main et à chaque pull request.
+# Les tests n'ont besoin ni du modèle de détourage ni d'Internet (conftest.py coupe le réseau) :
+# seule l'installation des dépendances télécharge quelque chose.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Lecture seule : ce workflow n'écrit rien dans le dépôt. Une pull request venant d'un fork
+# tourne de toute façon sans secrets ni droits d'écriture (évènement pull_request, jamais
+# pull_request_target).
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule le test encore en cours.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }})
+    # Les trois systèmes vont jusqu'au bout même si l'un échoue : on voit tout d'un coup.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # Même interpréteur de commandes partout (bash existe aussi sur les machines Windows).
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Actions épinglées par empreinte de commit (et non par tag, qui peut être déplacé) :
+      # le code exécuté ici ne peut pas changer sans modifier ce fichier.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Installer
+        run: python -m pip install -e ".[dev]"
+
+      - name: Tests
+        run: python -m pytest -q
